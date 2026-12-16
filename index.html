@@ -529,7 +529,6 @@ side.addEventListener('click',e=>{
   const d=b.dataset,a=d.a;
   if(d.appt){pickAppt(+d.appt);return}
   if(a==='apref'){refreshAppts();return}
-  if(a==='apall'){apptAll=!apptAll;renderSide();return}
   if(a==='here')locate(true);
   else if(a==='next'){goStep(Math.min(3,job.step+1))}
   else if(a&&a.startsWith('back'))goStep(+a.slice(4));
@@ -667,7 +666,7 @@ async function sendST(){
 $('sendBtn').onclick=()=>{if(job.status!=='final'){toast('Finalize the sketch first');return}sendST()};
 
 // ---- ServiceTitan appointments (Zapier copies today's and tomorrow's into Supabase when asked)
-let appts=[],apptsAt=null,apptAll=false,apptBusy=false;
+let appts=[],apptsAt=null,apptBusy=false;
 const dayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 const apptWhen=a=>{const d=new Date(a.starts_at),t=new Date(),tm=new Date(t.getTime()+86400000);
   const day=d.toDateString()===t.toDateString()?'Today':d.toDateString()===tm.toDateString()?'Tomorrow':d.toLocaleDateString('en-US',{weekday:'short'});
@@ -675,11 +674,11 @@ const apptWhen=a=>{const d=new Date(a.starts_at),t=new Date(),tm=new Date(t.getT
 const isMine=a=>{const me=String(getRep()||job.rep||'').toLowerCase().trim().split(/\s+/)[0];if(!me)return false;
   return String(a.techs||'').toLowerCase().split(/,\s*/).some(n=>{const f=n.trim().split(/\s+/)[0];return !!f&&(f.startsWith(me)||me.startsWith(f))})};
 function apptHtml(){
-  const mine=appts.filter(isMine),list=apptAll||!mine.length?appts:mine;
-  let h='<div class="appts"><div class="ah"><b>'+(list===mine?'My appointments':'Appointments')+'</b><button class="link" data-a="apref"'+(apptBusy?' disabled':'')+'>'+(apptBusy?'Updating…':'Refresh')+'</button></div>';
-  if(!list.length)h+='<div class="empty">'+(apptBusy?'Getting appointments from ServiceTitan…':'No appointments today or tomorrow.')+'</div>';
-  h+=list.map(a=>'<button class="appt" data-appt="'+a.id+'"><span class="tm">'+apptWhen(a)+'</span><span class="nm">'+esc(a.customer_name||'Customer')+'</span><span class="ad">'+esc(a.address||'No address on the job')+'</span><span class="jt">'+esc(a.job_type||'Job')+' · #'+esc(a.job_id)+(a.techs?' · '+esc(a.techs):'')+'</span></button>').join('');
-  if(mine.length&&mine.length<appts.length)h+='<button class="link" data-a="apall">'+(apptAll?'Show only mine':'Show all '+appts.length+' appointments')+'</button>';
+  const me=String(getRep()||job.rep||'').trim(),list=me?appts.filter(isMine):[];
+  let h='<div class="appts"><div class="ah"><b>My appointments</b><button class="link" data-a="apref"'+(apptBusy?' disabled':'')+'>'+(apptBusy?'Updating…':'Refresh')+'</button></div>';
+  if(!me)h+='<div class="empty">Sign out and back in to load your appointments.</div>';
+  else if(!list.length)h+='<div class="empty">'+(apptBusy?'Getting appointments from ServiceTitan…':'No appointments assigned to you today or tomorrow.')+'</div>';
+  h+=list.map(a=>'<button class="appt" data-appt="'+a.id+'"><span class="tm">'+apptWhen(a)+'</span><span class="nm">'+esc(a.customer_name||'Customer')+'</span><span class="ad">'+esc(a.address||'No address on the job')+'</span><span class="jt">'+esc(a.job_type||'Job')+' · #'+esc(a.job_id)+'</span></button>').join('');
   return h+'<div class="or">or find the house</div></div>'}
 async function loadAppts(){if(!sb||!user)return;
   const from=dayStart(),to=new Date(from.getTime()+2*86400000);
