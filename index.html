@@ -171,8 +171,10 @@ img.sig{max-width:420px;width:100%;border:1px solid var(--line);border-radius:8p
 .me{width:18px;height:18px;border-radius:50%;background:#1c7ed6;border:3px solid #fff;margin:-9px 0 0 -9px;box-shadow:0 0 0 6px #1c7ed644}
 #toast{pointer-events:none;position:absolute;left:50%;top:76px;transform:translateX(-50%);text-align:center;background:#111;color:#fff;padding:12px 18px;border-radius:10px;display:none;z-index:3000;max-width:90vw;font-weight:600;box-shadow:0 6px 24px #0006}
 @media(max-width:860px){
- #app{grid-template-columns:1fr;grid-template-rows:56px 68vh auto;height:auto;min-height:100%}
- aside{border-left:0;border-top:1px solid var(--line)}
+ html,body{overflow:hidden}
+ #app{grid-template-columns:1fr;grid-template-rows:56px minmax(0,1fr) auto;height:100vh;height:100dvh;min-height:0}
+ #mapwrap{min-height:42vh}
+ aside{border-left:0;border-top:1px solid var(--line);max-height:54vh;max-height:54dvh;overflow-y:auto;overscroll-behavior:contain}
  .sum{position:static}
 }
 </style>
