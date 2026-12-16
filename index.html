@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Fence Panda Sketch</title>
+<meta name="description" content="Fence Panda's in-home fence sketch tool for sales reps: satellite map, property lines, fence runs with footage, gates, and a production sheet.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111;--bg:#fff;--line:#e6e6e6;--muted:#6b6b6b;--soft:#f5f5f3;--accent:#2f9e44;--warn:#d6336c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;font:16px/1.4 "Hanken Grotesk",system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;font-size:16px;color:var(--ink)}
+button{cursor:pointer;border:1.5px solid var(--ink);background:#fff;border-radius:10px;padding:10px 14px;min-height:48px;font-weight:700}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #74c0fc;outline-offset:2px}
+.pri{background:var(--ink);color:#fff}
+.go{background:var(--accent);border-color:var(--accent);color:#fff}
+.ghost{border-color:var(--line)}
+.link{border:0;background:none;padding:6px 0;min-height:36px;text-decoration:underline;font-weight:600}
+input,textarea{border:1.5px solid #cfcfcf;border-radius:10px;padding:11px 12px;width:100%;background:#fff}
+label{font-size:13px;font-weight:600;color:var(--muted);display:block;margin:12px 0 4px}
+svg.i{width:20px;height:20px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:56px minmax(0,1fr);height:100%}
+header{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--ink);color:#fff}
+header .brand{font-weight:800;font-size:19px;flex:1;white-space:nowrap}
+header .brand span{font-weight:400;opacity:.7}
+header button{min-height:38px;padding:6px 14px;border-color:#555;background:#111;color:#fff}
+#saved{font-size:13px;opacity:.7;white-space:nowrap}
+@media(max-width:520px){#saved{display:none}header .brand span{display:none}}
+#mapwrap{position:relative}
+#map{position:absolute;inset:0;background:#2b2b2b}
+#hint{position:absolute;top:12px;left:12px;right:12px;margin:auto;max-width:520px;z-index:900;background:#111;color:#fff;border-radius:12px;padding:12px 16px;font-weight:600;text-align:center;display:none;box-shadow:0 6px 24px #0006}
+#tools{position:absolute;left:0;right:0;bottom:22px;z-index:900;display:flex;justify-content:center;gap:10px;padding:0 12px;flex-wrap:wrap}
+#tools button{box-shadow:0 6px 20px #0005;min-height:54px;padding:12px 20px;font-size:17px}
+#locate{position:absolute;right:12px;top:12px;z-index:800;min-height:48px;width:48px;padding:0;box-shadow:0 4px 14px #0004}
+</style>
+<div id="app">
+  <header><div class="brand">Fence Panda <span>Sketch</span></div><span id="saved"></span><button id="jobsBtn">Jobs</button><button id="newBtn">New</button></header>
+  <div id="mapwrap"><div id="map"></div><div id="hint"></div><button id="locate" aria-label="Show my location" title="Show my location"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><div id="tools"></div><div id="toast" role="status"></div></div>
+  <aside id="side"></aside>
+</div>
+
+<style>
+aside{overflow-y:auto;border-left:1px solid var(--line);background:#fff;display:flex;flex-direction:column}
+.steps{display:flex;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:5}
+.steps div{flex:1;text-align:center;padding:10px 2px;font-size:13px;font-weight:700;color:#aaa;border-bottom:3px solid transparent}
+.steps div b{display:block;font-size:12px}
+.steps .done{color:var(--accent)}
+.steps .now{color:var(--ink);border-color:var(--ink)}
+.pane{padding:16px 18px 24px;flex:1}
+h2{font-size:22px;line-height:1.15;margin:0 0 4px;font-weight:800}
+.sub{color:var(--muted);margin:0 0 14px}
+.house{background:var(--soft);border-radius:12px;padding:14px;margin:6px 0 4px}
+.house .a{font-weight:800;font-size:18px}
+.house .p{font-size:13px;color:var(--muted)}
+.big2{display:grid;gap:10px}
+.big2 button{min-height:58px;font-size:17px}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin:16px 0 8px}
+.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+.srch{display:flex;gap:8px}
+.card{border:1.5px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.card.sel{border-color:var(--ink)}
+.ch{display:flex;align-items:center;gap:10px}
+.ch .n{font-weight:800;font-size:17px;flex:1}
+.ch .ft{font-weight:800;font-size:26px}
+.secs{font-size:14px;color:var(--muted);margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:42px;padding:8px 12px;font-size:15px;font-weight:600;border-color:var(--line);display:flex;align-items:center;gap:8px}
+.chips button.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.sgrid button{min-height:52px;padding:8px 10px;font-size:15px;font-weight:600;border-color:var(--line);display:flex;align-items:center;gap:10px;text-align:left;line-height:1.15}
+.sgrid button small{display:block;font-size:12px;font-weight:600;opacity:.65}
+.sgrid button.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.sgrid h4{grid-column:1/-1;margin:8px 0 0;font-size:12px;color:var(--muted)}
+.steps div[data-go]{cursor:pointer}
+.house{display:flex;gap:12px;align-items:center}.house .ok{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}.house .t{flex:1}
+.sw{width:22px;height:8px;border-radius:4px;box-shadow:0 0 0 2px #111;flex:none}
+.tog{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:600;cursor:pointer}
+.tog input{width:22px;height:22px;accent-color:var(--ink)}
+.rowb{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.rowb button{flex:1}
+.del{border-color:#f1c0d0;color:var(--warn);min-height:40px;padding:6px 12px;font-size:14px}
+.empty{color:var(--muted);background:var(--soft);border-radius:12px;padding:14px;margin:10px 0}
+.sum{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 18px;display:flex;gap:12px;align-items:center}
+.sum .k{flex:1;display:flex;gap:18px}
+.sum .k div{font-size:12px;color:var(--muted);font-weight:600}
+.sum .k b{display:block;font-size:22px;color:var(--ink)}
+.locked{background:#e8f5ec;border:1.5px solid var(--accent);border-radius:12px;padding:12px 14px;margin-bottom:12px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{text-align:left;padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:700}
+td.r,th.r{text-align:right}
+.lbl{background:#fff;border:1.5px solid #111;border-radius:6px;padding:2px 6px;font:800 13px "Hanken Grotesk",sans-serif;white-space:nowrap;transform:translate(-50%,-50%);display:inline-block;box-shadow:0 1px 4px #0005}
+.glbl{background:#ff922b;color:#111;border-color:#111}
+.vtx{width:26px;height:26px;border-radius:50%;background:#fff;border:4px solid #111;margin:-13px 0 0 -13px;box-shadow:0 1px 6px #0008}
+.me{width:18px;height:18px;border-radius:50%;background:#1c7ed6;border:3px solid #fff;margin:-9px 0 0 -9px;box-shadow:0 0 0 6px #1c7ed644}
+#toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);text-align:center;background:#111;color:#fff;padding:12px 18px;border-radius:10px;display:none;z-index:3000;max-width:90vw;font-weight:600;box-shadow:0 6px 24px #0006}
+@media(max-width:860px){
+ #app{grid-template-columns:1fr;grid-template-rows:56px 58vh auto;height:auto;min-height:100%}
+ aside{border-left:0;border-top:1px solid var(--line)}
+ .sum{position:static}
+}
+</style>
+
+<style>
+.over{position:fixed;inset:0;background:#fff;z-index:2000;overflow:auto;display:none}
+.overin{max-width:980px;margin:0 auto;padding:18px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.bar button{flex:1}
+@media(max-width:520px){.bar button{font-size:14px;padding:8px 6px}}
+.ph{display:flex;align-items:flex-start;gap:16px;border-bottom:3px solid #111;padding-bottom:10px}
+.ph h1{margin:0;font-size:30px;line-height:1.05;flex:1}
+.stamp{font-weight:800;text-align:right}
+.stamp.d{color:var(--warn)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px 18px;margin:14px 0}
+.facts div{font-size:12px;color:var(--muted);font-weight:600}
+.facts b{display:block;font-size:16px;color:var(--ink)}
+.facts .x b{font-size:26px}
+#prodMap{height:460px;border:1.5px solid #111;border-radius:6px}
+.ov h3{font-size:16px;margin:22px 0 6px}
+.fine{font-size:13px;color:var(--muted)}
+.jc{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;cursor:pointer}
+.jc .t{flex:1}
+.tag{font-size:12px;font-weight:800;padding:3px 8px;border-radius:20px;background:var(--soft)}
+.tag.f{background:#e8f5ec;color:#1b6e2e}
+@media print{#app,.bar,#jobs,#toast{display:none!important}#prod{display:block!important;position:static}.overin{padding:0;max-width:none}#prodMap{height:500px}}
+</style>
+<div id="jobs" class="over"><div class="overin"><div class="bar"><button class="pri" id="jobsNew">Start a new sketch</button><button id="jobsClose">Close</button></div><h2>Saved sketches on this device</h2><div id="jobList"></div></div></div>
+<div id="prod" class="over ov"><div class="overin"><div class="bar"><button class="pri" id="printBtn">Print or save PDF</button><button id="copyBtn">Copy for ServiceTitan</button><button id="prodClose">Back to sketch</button></div><div id="prodHead"></div><div id="prodMap"></div><p class="fine" style="margin:6px 0 0">Yellow: county property line (approximate). Orange: gates. Labels show each section's length.</p><div id="prodBody"></div></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const STYLES=[
+ {id:'cedar',name:'Cedar privacy',tier:'Good',color:'#e8590c',heights:[6]},
+ {id:'vinylw',name:'White vinyl privacy',tier:'Better',color:'#ffffff',heights:[6]},
+ {id:'vinylwg',name:'Wood-grain vinyl privacy',tier:'Best',color:'#9c5a2c',heights:[6]},
+ {id:'clgalv',name:'Galvanized chain link',tier:'Good',color:'#b8c1c8',heights:[4,5]},
+ {id:'clblack',name:'Black chain link',tier:'Better',color:'#2b2b2b',heights:[4,5]},
+ {id:'alum',name:'Black aluminum',tier:'Best',color:'#1c7ed6',heights:[4,5]},
+ {id:'other',name:'Other (add note)',tier:'',color:'#e64980',heights:[3,4,5,6,8]}
+];
+const GATES=[{id:'w4',name:"4' walk",w:4},{id:'w5',name:"5' walk",w:5},{id:'d8',name:"8' double",w:8},{id:'d10',name:"10' double",w:10}];
+const PARCEL_URL='https://gisdata.in.gov/server/rest/services/Hosted/Parcel_Boundaries_of_Indiana_2025/FeatureServer/0/query';
+const GEO='https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/';
+const FT=3.28084,KEY='fpSketchJobs',REPKEY='fpSketchRep';
+const IC={pin:'<svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+ line:'<svg class="i" viewBox="0 0 24 24"><path d="M4 18 10 8l6 6 4-8"/><circle cx="4" cy="18" r="1.5"/><circle cx="20" cy="6" r="1.5"/></svg>',
+ gate:'<svg class="i" viewBox="0 0 24 24"><path d="M3 20V6M21 20V6M3 9h18M3 15h18M8 9v6M13 9v6"/></svg>',
+ undo:'<svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
+ check:'<svg class="i" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>'};
+const styleOf=id=>STYLES.find(s=>s.id===id)||STYLES[0];
+const gateOf=id=>GATES.find(g=>g.id===id)||GATES[0];
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const toast=(m,ms=2800)=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',ms)};
+const letter=i=>String.fromCharCode(65+(i%26))+(i>=26?Math.floor(i/26):'');
+const ft=n=>Math.round(n).toLocaleString('en-US')+"'";
+const day=d=>new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const when=d=>new Date(d).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
+const title=s=>String(s||'').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+
+// storage
+function loadAll(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}}
+function saveAll(l){try{localStorage.setItem(KEY,JSON.stringify(l));return true}catch(e){return false}}
+const getRep=()=>{try{return localStorage.getItem(REPKEY)||''}catch(e){return''}};
+const setRep=v=>{try{localStorage.setItem(REPKEY,v)}catch(e){}};
+const blankJob=()=>({id:uid(),customer:'',address:'',parcelId:'',parcel:null,rep:getRep(),notes:'',status:'draft',finalizedAt:null,created:new Date().toISOString(),updated:new Date().toISOString(),center:[41.0793,-85.1394],zoom:12,runs:[],gates:[],lastStyle:'cedar',lastHeight:6,step:1});
+let job=blankJob();
+function save(){job.updated=new Date().toISOString();const c=map.getCenter();job.center=[c.lat,c.lng];job.zoom=map.getZoom();const l=loadAll().filter(j=>j.id!==job.id);if(job.address||job.runs.length||job.customer)l.unshift(job);$('saved').textContent=saveAll(l)?'Saved':'Not saved';}
+
+// map
+const map=L.map('map',{maxZoom:22,doubleClickZoom:false,zoomControl:false}).setView(job.center,job.zoom);
+if(!('ontouchstart' in window))L.control.zoom({position:'bottomright'}).addTo(map);
+const sat=()=>L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:22,attribution:'Imagery © Esri · Property lines © Indiana GIO'});
+sat().addTo(map);
+const gParcels=L.layerGroup().addTo(map),gSubject=L.layerGroup().addTo(map),gRuns=L.layerGroup().addTo(map),gHandles=L.layerGroup().addTo(map),gMe=L.layerGroup().addTo(map);
+let mode='idle',selRun=null,drawing=null;
+
+const dFt=(a,b)=>map.distance(L.latLng(a),L.latLng(b))*FT;
+const runLen=r=>{let t=0;for(let i=1;i<r.pts.length;i++)t+=dFt(r.pts[i-1],r.pts[i]);return t};
+function pointAt(r,f){let acc=0;for(let i=1;i<r.pts.length;i++){const s=dFt(r.pts[i-1],r.pts[i]);if(acc+s>=f||i===r.pts.length-1){const t=s?Math.max(0,Math.min(1,(f-acc)/s)):0,a=r.pts[i-1],b=r.pts[i];return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}acc+=s}return r.pts[0]}
+function slice(r,f0,f1){const o=[pointAt(r,f0)];let acc=0;for(let i=1;i<r.pts.length;i++){acc+=dFt(r.pts[i-1],r.pts[i]);if(acc>f0&&acc<f1)o.push(r.pts[i])}o.push(pointAt(r,f1));return o}
+function nearestOnRun(r,ll){const p=map.latLngToLayerPoint(ll);let best=null,acc=0;for(let i=1;i<r.pts.length;i++){const a=map.latLngToLayerPoint(r.pts[i-1]),b=map.latLngToLayerPoint(r.pts[i]),c=L.LineUtil.closestPointOnSegment(p,a,b),d=p.distanceTo(c),q=map.layerPointToLatLng(c);if(!best||d<best.px)best={px:d,at:acc+dFt(r.pts[i-1],[q.lat,q.lng])};acc+=dFt(r.pts[i-1],r.pts[i])}return best}
+const clampGate=(g,r)=>{const w=gateOf(g.type).w,L0=runLen(r);g.at=Math.max(Math.min(w/2,L0/2),Math.min(g.at,L0-w/2))};
+const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+const lbl=(ll,t,c='',off)=>L.marker(ll,{interactive:false,icon:L.divIcon({className:'',html:'<span class="lbl '+c+'"'+(off?' style="transform:translate(-50%,-50%) translate('+off[0].toFixed(1)+'px,'+off[1].toFixed(1)+'px)"':'')+'>'+esc(t)+'</span>',iconSize:[0,0]})});
+// screen-space normal of a segment (same at every zoom), pointing up/left
+function nrm(a,b,px){const A=map.project(a,20),B=map.project(b,20);let x=-(B.y-A.y),y=B.x-A.x;const l=Math.hypot(x,y)||1;x/=l;y/=l;if(y>0||(y===0&&x>0)){x=-x;y=-y}return[x*px,y*px]}
+function segAt(r,f){let acc=0;for(let i=1;i<r.pts.length;i++){acc+=dFt(r.pts[i-1],r.pts[i]);if(acc>=f)return i}return r.pts.length-1}
+const gateNet=r=>job.gates.filter(g=>g.runId===r.id).reduce((s,g)=>s+gateOf(g.type).w,0);
+
+function drawFence(group,interactive){
+  job.runs.forEach((r,ri)=>{
+    if(!r.pts.length)return;const st=styleOf(r.style),sel=interactive&&r.id===selRun;
+    if(r.pts.length>1){
+      L.polyline(r.pts,{color:'#000',weight:sel?12:10,opacity:.6,interactive:false}).addTo(group);
+      const pl=L.polyline(r.pts,{color:st.color,weight:sel?7:5}).addTo(group);
+      if(interactive)pl.on('click',e=>{if(mode==='idle'){L.DomEvent.stop(e);selRun=r.id;redraw();renderSide()}});
+      for(let i=1;i<r.pts.length;i++)lbl(mid(r.pts[i-1],r.pts[i]),letter(ri)+i+'  '+ft(dFt(r.pts[i-1],r.pts[i])),'',nrm(r.pts[i-1],r.pts[i],20)).addTo(group);
+    }else L.circleMarker(r.pts[0],{radius:7,color:'#000',weight:3,fillColor:st.color,fillOpacity:1}).addTo(group);
+    job.gates.filter(g=>g.runId===r.id).forEach(g=>{const gi=job.gates.indexOf(g),w=gateOf(g.type).w,s=slice(r,g.at-w/2,g.at+w/2);
+      L.polyline(s,{color:'#000',weight:15,interactive:false}).addTo(group);L.polyline(s,{color:'#ff922b',weight:9,interactive:false}).addTo(group);
+      const si=segAt(r,g.at),o=nrm(r.pts[si-1],r.pts[si],22);lbl(pointAt(r,g.at),'G'+(gi+1)+'  '+gateOf(g.type).name,'glbl',[-o[0],-o[1]]).addTo(group)});
+  });
+}
+function redraw(){
+  gRuns.clearLayers();drawFence(gRuns,true);gHandles.clearLayers();
+  if(job.status==='final')return;const r=job.runs.find(x=>x.id===selRun);if(!r)return;
+  r.pts.forEach((p,i)=>{const m=L.marker(p,{draggable:true,icon:L.divIcon({className:'',html:'<div class="vtx"></div>',iconSize:[0,0]})}).addTo(gHandles);
+    m.on('drag',e=>{const q=e.target.getLatLng();r.pts[i]=[q.lat,q.lng];gRuns.clearLayers();drawFence(gRuns,true)});
+    m.on('dragend',()=>{job.gates.filter(g=>g.runId===r.id).forEach(g=>clampGate(g,r));redraw();save();renderSide()})});
+}
+
+// property lines
+let pT=null,pC=null;
+function loadParcels(){
+  if(map.getZoom()<16){gParcels.clearLayers();return}
+  const b=map.getBounds(),qs=new URLSearchParams({geometry:[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()].join(','),geometryType:'esriGeometryEnvelope',inSR:4326,spatialRel:'esriSpatialRelIntersects',outFields:'parcel_id',outSR:4326,f:'geojson',resultRecordCount:1500});
+  if(pC)pC.abort();pC=new AbortController();
+  fetch(PARCEL_URL+'?'+qs,{signal:pC.signal}).then(r=>r.json()).then(g=>{gParcels.clearLayers();L.geoJSON(g,{interactive:false,style:{color:'#ffd43b',weight:1.5,fill:false,opacity:.85}}).addTo(gParcels)}).catch(e=>{if(e.name!=='AbortError')toast('Property lines are not available here.')});
+}
+map.on('moveend',()=>{clearTimeout(pT);pT=setTimeout(loadParcels,300)});
+function drawSubject(){gSubject.clearLayers();if(job.parcel)L.geoJSON(job.parcel,{interactive:false,style:{color:'#ffd43b',weight:4,fillColor:'#ffd43b',fillOpacity:.08}}).addTo(gSubject)}
+function parcelAt(lat,lng){
+  const qs=new URLSearchParams({geometry:lng+','+lat,geometryType:'esriGeometryPoint',inSR:4326,spatialRel:'esriSpatialRelIntersects',outFields:'parcel_id,dlgf_prop_address,dlgf_prop_address_city,dlgf_prop_address_zip',outSR:4326,f:'geojson'});
+  return fetch(PARCEL_URL+'?'+qs).then(r=>r.json()).then(g=>(g.features&&g.features[0])||null).catch(()=>null);
+}
+function reverse(lat,lng){return fetch(GEO+'reverseGeocode?'+new URLSearchParams({location:lng+','+lat,f:'json'})).then(r=>r.json()).then(d=>d.address&&d.address.LongLabel?d.address.LongLabel.replace(/, USA$/,''):'').catch(()=>'')}
+async function chooseHouse(lat,lng,known){
+  toast('Finding the property…',6000);
+  const f=await parcelAt(lat,lng);
+  if(f){job.parcel=f.geometry;job.parcelId=f.properties.parcel_id||'';const p=f.properties;
+    job.address=known||(p.dlgf_prop_address?title(p.dlgf_prop_address)+', '+title(p.dlgf_prop_address_city||'')+(p.dlgf_prop_address_zip?' '+String(p.dlgf_prop_address_zip).slice(0,5):''):await reverse(lat,lng));
+    drawSubject();map.fitBounds(L.geoJSON(f).getBounds(),{padding:[50,50],maxZoom:21});toast('House selected');
+  }else{job.parcel=null;job.parcelId='';job.address=known||await reverse(lat,lng);drawSubject();map.setView([lat,lng],20);toast('No property line on file. You can still draw the fence.')}
+  job.changing=false;setMode('idle');save();renderSide();
+}
+
+// my location
+let meWatch=null;
+function locate(pick){
+  if(!navigator.geolocation){toast('Location is not available on this device');return}
+  toast('Finding you…',8000);
+  navigator.geolocation.getCurrentPosition(p=>{
+    const ll=[p.coords.latitude,p.coords.longitude];gMe.clearLayers();
+    L.circle(ll,{radius:p.coords.accuracy,color:'#1c7ed6',weight:1,fillOpacity:.1,interactive:false}).addTo(gMe);
+    L.marker(ll,{interactive:false,icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[0,0]})}).addTo(gMe);
+    if(pick)chooseHouse(ll[0],ll[1]);else{map.setView(ll,20);toast('You are here')}
+  },e=>toast(e.code===1?'Location is blocked. Allow location for this site in settings, or search the address.':'Could not get your location. Search the address instead.',5000),{enableHighAccuracy:true,timeout:12000,maximumAge:30000});
+}
+$('locate').onclick=()=>locate(false);
+
+// map taps
+function setMode(m){
+  mode=m;const h=$('hint');
+  const msg={pick:'Tap the customer\'s house',draw:'Tap each corner of the fence',gate:'Tap the fence where the gate goes'}[m];
+  h.textContent=msg||'';h.style.display=msg?'block':'none';
+  map.getContainer().style.cursor=m==='idle'?'':'crosshair';renderTools();
+  if(m!=='idle'){const r=$('mapwrap').getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)$('mapwrap').scrollIntoView({behavior:'smooth',block:'start'})}
+}
+map.on('click',e=>{
+  const ll=[e.latlng.lat,e.latlng.lng];if(job.status==='final')return;
+  if(mode==='pick'){chooseHouse(ll[0],ll[1]);return}
+  if(mode==='draw'){let r=job.runs.find(x=>x.id===drawing);if(!r){r={id:uid(),style:job.lastStyle,height:job.lastHeight,pts:[],tearOut:false,note:''};job.runs.push(r);drawing=r.id;selRun=r.id}r.pts.push(ll);redraw();save();renderSide();renderTools();return}
+  if(mode==='gate'){let best=null;job.runs.forEach(r=>{if(r.pts.length<2)return;const n=nearestOnRun(r,e.latlng);if(n&&(!best||n.px<best.px))best={...n,r}});
+    if(!best||best.px>44){toast('Tap right on a fence line');return}
+    const g={id:uid(),runId:best.r.id,type:'w4',at:best.at,swing:'Out',hinge:'Left',note:''};clampGate(g,best.r);job.gates.push(g);selRun=best.r.id;job.step=3;setMode('idle');redraw();save();renderSide();return}
+  if(selRun){selRun=null;redraw();renderSide()}
+});
+
+// floating map tools
+function renderTools(){
+  const t=$('tools');if(job.status==='final'){t.innerHTML='';return}
+  let h='';
+  if(mode==='pick')h='<button class="pri" data-t="cancel">Cancel</button>';
+  else if(mode==='draw'){const r=job.runs.find(x=>x.id===drawing);h='<button data-t="undo"'+(r&&r.pts.length?'':' disabled')+'>'+IC.undo+' Undo</button><button class="go" data-t="done">'+IC.check+' Done</button>'}
+  else if(mode==='gate')h='<button class="pri" data-t="cancel">Cancel</button>';
+  else if((job.step===2||job.step===3)&&job.address)h='<button class="pri" data-t="draw">'+IC.line+' Draw fence</button><button data-t="gate"'+(job.runs.some(r=>r.pts.length>1)?'':' disabled')+'>'+IC.gate+' Add gate</button>';
+  t.innerHTML=h;
+}
+$('tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.t;
+  if(a==='cancel')setMode('idle');
+  else if(a==='draw'){drawing=null;job.step=2;setMode('draw');renderSide()}
+  else if(a==='gate')setMode('gate');
+  else if(a==='undo'){const r=job.runs.find(x=>x.id===drawing);if(r){r.pts.pop();job.gates.filter(g=>g.runId===r.id).forEach(g=>clampGate(g,r));redraw();save();renderSide();renderTools()}}
+  else if(a==='done'){const r=job.runs.find(x=>x.id===drawing);if(r&&r.pts.length<2)job.runs=job.runs.filter(x=>x!==r);drawing=null;setMode('idle');redraw();save();renderSide()}
+});
+
+// totals
+function totals(){const by={};let fence=0;
+  job.runs.forEach(r=>{const n=runLen(r)-gateNet(r),k=r.style+'|'+r.height;by[k]=by[k]||{style:r.style,height:r.height,ft:0};by[k].ft+=n;fence+=n});
+  return{by:Object.values(by),fence,tear:job.runs.filter(r=>r.tearOut).reduce((s,r)=>s+runLen(r),0)}}
+
+// side panel
+const STEPS=['House','Fence','Gates','Finish'];
+function renderSide(){
+  const fin=job.status==='final',s=fin?4:job.step,t=totals();
+  let h='<div class="steps">'+STEPS.map((n,i)=>'<div '+(!fin&&i+1<s?'data-go="'+(i+1)+'" ':'')+'class="'+(i+1===s?'now':(i+1<s||fin)?'done':'')+'"><b>'+(i+1)+'</b>'+n+'</div>').join('')+'</div><div class="pane">';
+  if(fin)h+='<div class="locked">Finalized '+esc(when(job.finalizedAt))+'. Locked for production.</div>';
+  if(s===1){
+    h+='<h2>Which house?</h2><p class="sub">Stand at the house and tap the button, or search the address.</p>';
+    if(job.address&&mode!=='pick'&&!job.changing){h+='<div class="house"><div class="ok">'+IC.check+'</div><div class="t"><div class="a">'+esc(job.address)+'</div><div class="p">'+(job.parcelId?'Parcel '+esc(job.parcelId):'No property line on file')+'</div></div></div><div class="rowb" style="margin-top:4px"><button class="link" data-a="change">Wrong house? Change it</button></div>'}
+    else{h+='<div class="big2"><button class="pri" data-a="here">'+IC.pin+' I\'m at the house</button><button data-a="pick">Tap the house on the map</button></div>';
+    h+='<div class="or">or search</div><form class="srch" id="srch"><input id="q" placeholder="Address" autocomplete="off" enterkeyhint="search"><button type="submit">Go</button></form>'}
+    h+='<label for="fCust">Customer name</label><input id="fCust" value="'+esc(job.customer)+'">';
+    h+='<label for="fRep">Sales rep</label><input id="fRep" value="'+esc(job.rep)+'">';
+    h+='<div class="rowb"><button class="go" data-a="next"'+(job.address?'':' disabled')+'>Next: draw the fence</button></div>';
+  }
+  if(s===2||s===3){
+    h+=s===2?'<h2>Draw the fence</h2><p class="sub">Tap <b>Draw fence</b>, tap each corner, then <b>Done</b>. Drag the white dots to fine-tune.</p>':'<h2>Add gates</h2><p class="sub">Tap <b>Add gate</b>, then tap the fence where it goes.</p>';
+    if(s===2){
+      if(!job.runs.length)h+='<div class="empty">No fence drawn yet.</div>';
+      job.runs.forEach((r,ri)=>{const st=styleOf(r.style),len=runLen(r);
+        h+='<div class="card'+(r.id===selRun?' sel':'')+'" data-run="'+r.id+'"><div class="ch"><span class="sw" style="background:'+st.color+'"></span><span class="n">Run '+letter(ri)+'</span><span class="ft">'+ft(len)+'</span></div>';
+        h+='<div class="secs">'+(r.pts.length>1?r.pts.slice(1).map((p,i)=>letter(ri)+(i+1)+' '+ft(dFt(r.pts[i],p))).join(' · '):'Tap the map to add corners')+'</div>';
+        const sb=x=>'<button data-style="'+x.id+'" data-r="'+r.id+'" class="'+(x.id===r.style?'on':'')+'"><span class="sw" style="background:'+x.color+'"></span><span>'+esc(x.name)+(x.tier?'<small>'+x.tier+'</small>':'')+'</span></button>';
+        h+='<label>Style</label><div class="sgrid"><h4>Privacy, 6 ft</h4>'+STYLES.slice(0,3).map(sb).join('')+'<h4>Yard, 4 or 5 ft</h4>'+STYLES.slice(3).map(sb).join('')+'</div>';
+        h+='<label>Height</label><div class="chips">'+st.heights.map(x=>'<button data-height="'+x+'" data-r="'+r.id+'" class="'+(x===r.height?'on':'')+'">'+x+' ft</button>').join('')+'</div>';
+        h+='<label class="tog"><input type="checkbox" data-tear="'+r.id+'"'+(r.tearOut?' checked':'')+'> Remove old fence here</label>';
+        h+='<label>Note for the crew</label><input data-note="'+r.id+'" value="'+esc(r.note)+'" placeholder="Ties into neighbor fence, slope, tree…">';
+        h+='<div class="rowb"><button data-extend="'+r.id+'">Add corners</button><button class="del" data-delrun="'+r.id+'">Delete run</button></div></div>'});
+      h+='<div class="rowb"><button data-a="back1" class="ghost">Back</button><button class="go" data-a="next"'+(job.runs.some(r=>r.pts.length>1)?'':' disabled')+'>Next: gates</button></div>';
+    }else{
+      if(!job.gates.length)h+='<div class="empty">No gates yet. Skip this step if the job has none.</div>';
+      job.gates.forEach((g,gi)=>{const ri=job.runs.findIndex(r=>r.id===g.runId);
+        h+='<div class="card"><div class="ch"><span class="n">G'+(gi+1)+'</span><span class="secs">Run '+letter(ri)+', '+ft(g.at)+' from start</span></div>';
+        h+='<label>Size</label><div class="chips">'+GATES.map(x=>'<button data-gtype="'+x.id+'" data-g="'+g.id+'" class="'+(x.id===g.type?'on':'')+'">'+x.name+'</button>').join('')+'</div>';
+        h+='<div class="rowb" style="gap:16px"><div style="flex:1"><label style="margin-top:0">Swings</label><div class="chips">'+['In','Out'].map(x=>'<button data-gswing="'+x+'" data-g="'+g.id+'" class="'+(x===g.swing?'on':'')+'">'+(x==='In'?'Into yard':'Out of yard')+'</button>').join('')+'</div></div><div style="flex:1"><label style="margin-top:0">Hinge side</label><div class="chips">'+['Left','Right'].map(x=>'<button data-ghinge="'+x+'" data-g="'+g.id+'" class="'+(x===g.hinge?'on':'')+'">'+x+'</button>').join('')+'</div></div></div>';
+        h+='<div class="secs" style="margin-top:6px">Hinge side as seen standing outside the yard, facing the gate.</div><label>Move along fence</label><div class="chips"><button data-nudge="-1" data-g="'+g.id+'">◀ 1 ft</button><button data-nudge="1" data-g="'+g.id+'">1 ft ▶</button></div>';
+        h+='<label>Note</label><input data-gnote="'+g.id+'" value="'+esc(g.note)+'" placeholder="Drive gate, needs latch for pool…">';
+        h+='<div class="rowb"><button class="del" data-delgate="'+g.id+'">Delete gate</button></div></div>'});
+      h+='<div class="rowb"><button data-a="back2" class="ghost">Back</button><button class="go" data-a="next">Next: finish</button></div>';
+    }
+  }
+  if(s===4){
+    h+='<h2>'+(fin?'Ready for production':'Review and finish')+'</h2><p class="sub">'+esc(job.address)+(job.customer?' · '+esc(job.customer):'')+'</p>';
+    h+='<table><tr><th>Fence</th><th class="r">Feet</th></tr>'+t.by.map(b=>'<tr><td>'+esc(styleOf(b.style).name)+', '+b.height+' ft</td><td class="r"><b>'+ft(b.ft)+'</b></td></tr>').join('')+(job.gates.length?GATES.map(x=>{const n=job.gates.filter(g=>g.type===x.id).length;return n?'<tr><td>'+x.name+' gate</td><td class="r"><b>'+n+'</b></td></tr>':''}).join(''):'<tr><td>Gates</td><td class="r"><b>None</b></td></tr>')+(t.tear?'<tr><td>Remove old fence</td><td class="r"><b>'+ft(t.tear)+'</b></td></tr>':'')+'</table>';
+    h+='<label for="fNotes">Notes for production</label><textarea id="fNotes" rows="3"'+(fin?' disabled':'')+' placeholder="Dog in yard, call before arriving…">'+esc(job.notes)+'</textarea>';
+    if(!fin)h+='<div class="rowb"><button data-a="back3" class="ghost">Back</button><button class="go" data-a="final">Finalize for production</button></div><div class="rowb"><button class="link" data-a="prod">Preview the production sheet</button></div>';
+    else h+='<div class="rowb"><button class="pri" data-a="prod">Open production sheet</button></div><div class="rowb"><button class="link" data-a="reopen">Reopen to make changes</button></div>';
+  }
+  h+='</div>';
+  if(s<4&&job.runs.some(r=>r.pts.length>1))h+='<div class="sum"><div class="k"><div>Fence<b>'+ft(t.fence)+'</b></div><div>Gates<b>'+job.gates.length+'</b></div></div></div>';
+  $('side').innerHTML=h;renderTools();
+}
+const side=$('side');
+side.addEventListener('submit',e=>{e.preventDefault();const q=$('q').value.trim();if(!q)return;
+  fetch(GEO+'findAddressCandidates?'+new URLSearchParams({SingleLine:q,f:'json',maxLocations:1,location:'-85.14,41.08',countryCode:'USA'})).then(r=>r.json()).then(d=>{const c=d.candidates&&d.candidates[0];if(!c){toast('Address not found');return}chooseHouse(c.location.y,c.location.x,c.address.replace(/, USA$/,''))}).catch(()=>toast('Search failed. Check your signal.'))});
+side.addEventListener('input',e=>{const el=e.target,d=el.dataset;
+  if(el.id==='fCust')job.customer=el.value;else if(el.id==='fRep'){job.rep=el.value;setRep(el.value)}else if(el.id==='fNotes')job.notes=el.value;
+  else if(d.note)job.runs.find(r=>r.id===d.note).note=el.value;else if(d.gnote)job.gates.find(g=>g.id===d.gnote).note=el.value;else return;save()});
+side.addEventListener('change',e=>{const d=e.target.dataset;if(d.tear){job.runs.find(r=>r.id===d.tear).tearOut=e.target.checked;save();renderSide()}});
+side.addEventListener('click',e=>{
+  const st=e.target.closest('[data-go]');if(st){job.step=+st.dataset.go;setMode('idle');renderSide();return}
+  const b=e.target.closest('button'),card=e.target.closest('[data-run]');
+  if(!b){if(card&&!e.target.closest('input,label')){selRun=card.dataset.run;const r=job.runs.find(x=>x.id===selRun);if(r&&r.pts.length>1)map.fitBounds(L.polyline(r.pts).getBounds(),{padding:[70,70],maxZoom:21});redraw();renderSide()}return}
+  const d=b.dataset,a=d.a;
+  const gate=d.g&&job.gates.find(x=>x.id===d.g),run=d.r&&job.runs.find(x=>x.id===d.r);
+  if(a==='change'){job.changing=true;renderSide()}
+  else if(a==='here')locate(true);
+  else if(a==='pick'){setMode('pick');if(map.getZoom()<17)toast('Zoom in, then tap the house')}
+  else if(a==='next'){job.step=Math.min(4,job.step+1);save();renderSide()}
+  else if(a&&a.startsWith('back')){job.step=+a.slice(4);renderSide()}
+  else if(a==='final'){if(!job.customer){toast('Add the customer name first (step 1)');return}job.status='final';job.finalizedAt=new Date().toISOString();selRun=null;setMode('idle');redraw();save();renderSide();openProd()}
+  else if(a==='reopen'){job.status='draft';job.finalizedAt=null;job.step=2;save();redraw();renderSide();toast('Reopened. Finalize again when done.')}
+  else if(a==='prod')openProd();
+  else if(d.style){run.style=d.style;const hs=styleOf(run.style).heights;if(!hs.includes(run.height))run.height=hs[hs.length-1];job.lastStyle=run.style;job.lastHeight=run.height;redraw();save();renderSide()}
+  else if(d.height){run.height=+d.height;job.lastHeight=run.height;save();renderSide()}
+  else if(d.extend){drawing=d.extend;selRun=d.extend;setMode('draw');redraw();renderSide()}
+  else if(d.delrun){if(d.sure){job.gates=job.gates.filter(g=>g.runId!==d.delrun);job.runs=job.runs.filter(r=>r.id!==d.delrun);selRun=null;redraw();save();renderSide()}else{d.sure=1;b.textContent='Tap again to delete'}}
+  else if(d.gtype){gate.type=d.gtype;clampGate(gate,job.runs.find(r=>r.id===gate.runId));redraw();save();renderSide()}
+  else if(d.gswing){gate.swing=d.gswing;save();renderSide()}
+  else if(d.ghinge){gate.hinge=d.ghinge;save();renderSide()}
+  else if(d.nudge){gate.at+=+d.nudge;clampGate(gate,job.runs.find(r=>r.id===gate.runId));redraw();save();renderSide()}
+  else if(d.delgate){job.gates=job.gates.filter(g=>g.id!==d.delgate);redraw();save();renderSide()}
+});
+
+// production sheet
+let pmap=null;
+function summaryText(){const t=totals(),o=[];
+  o.push('FENCE PANDA PRODUCTION SKETCH'+(job.status==='final'?'':' (DRAFT)'),'Customer: '+job.customer,'Address: '+job.address,(job.parcelId?'Parcel: '+job.parcelId:''),'Sales rep: '+job.rep+(job.finalizedAt?' · Finalized '+when(job.finalizedAt):''),'','FENCE');
+  t.by.forEach(b=>o.push('- '+styleOf(b.style).name+', '+b.height+' ft: '+Math.round(b.ft)+' ft'));o.push('Total fence (gates taken out): '+Math.round(t.fence)+' ft','','GATES');
+  job.gates.forEach((g,i)=>o.push('- G'+(i+1)+': '+gateOf(g.type).name+', Run '+letter(job.runs.findIndex(r=>r.id===g.runId))+' at '+Math.round(g.at)+' ft, swings '+(g.swing==='In'?'into yard':'out of yard')+', hinge '+g.hinge.toLowerCase()+' (seen from outside)'+(g.note?' · '+g.note:'')));if(!job.gates.length)o.push('- None');
+  o.push('','RUNS');job.runs.forEach((r,i)=>o.push('- Run '+letter(i)+': '+Math.round(runLen(r))+' ft ('+r.pts.slice(1).map((p,j)=>Math.round(dFt(r.pts[j],p))).join(' + ')+'), '+styleOf(r.style).name+' '+r.height+' ft'+(r.tearOut?', remove old fence':'')+(r.note?' · '+r.note:'')));
+  if(job.notes)o.push('','NOTES: '+job.notes);o.push('','Measured from satellite photos. Verify on site before ordering.');
+  return o.filter((x,i)=>x!==''||i>0).join('\n')}
+function openProd(){
+  const t=totals(),fin=job.status==='final';
+  $('prodHead').innerHTML='<div class="ph"><h1>Fence Panda<br>production sketch</h1><div class="stamp'+(fin?'':' d')+'">'+(fin?'FINAL<br>'+esc(day(job.finalizedAt)):'DRAFT<br>Not finalized')+'</div></div>'+
+   '<div class="facts"><div>Customer<b>'+esc(job.customer||'—')+'</b></div><div>Address<b>'+esc(job.address||'—')+'</b></div><div>Parcel ID<b>'+esc(job.parcelId||'—')+'</b></div><div>Sales rep<b>'+esc(job.rep||'—')+'</b></div><div class="x">Fence<b>'+ft(t.fence)+'</b></div><div class="x">Gates<b>'+job.gates.length+'</b></div></div>';
+  let b='<h3>Fence by style</h3><table><tr><th>Style</th><th>Height</th><th class="r">Feet</th></tr>'+t.by.map(x=>'<tr><td>'+esc(styleOf(x.style).name)+'</td><td>'+x.height+' ft</td><td class="r"><b>'+ft(x.ft)+'</b></td></tr>').join('')+'</table>';
+  b+='<h3>Runs</h3><table><tr><th>Run</th><th>Sections</th><th class="r">Total</th><th>Notes</th></tr>'+job.runs.map((r,ri)=>'<tr><td><b>'+letter(ri)+'</b><br>'+esc(styleOf(r.style).name)+', '+r.height+' ft</td><td>'+r.pts.slice(1).map((p,i)=>letter(ri)+(i+1)+': '+ft(dFt(r.pts[i],p))).join('<br>')+'</td><td class="r"><b>'+ft(runLen(r))+'</b></td><td>'+(r.tearOut?'<b>Remove old fence.</b> ':'')+esc(r.note)+'</td></tr>').join('')+'</table>';
+  b+='<h3>Gates</h3><table><tr><th>Gate</th><th>Size</th><th>Location</th><th>Swing and hinge</th><th>Note</th></tr>'+(job.gates.map((g,i)=>'<tr><td><b>G'+(i+1)+'</b></td><td>'+gateOf(g.type).name+'</td><td>Run '+letter(job.runs.findIndex(r=>r.id===g.runId))+', centered '+ft(g.at)+' from start</td><td>'+(g.swing==='In'?'Into yard':'Out of yard')+', hinge '+esc(g.hinge.toLowerCase())+'</td><td>'+esc(g.note)+'</td></tr>').join('')||'<tr><td colspan="5">No gates</td></tr>')+'</table>';
+  if(t.tear)b+='<h3>Tear-out</h3><p>Remove '+ft(t.tear)+' of old fence.</p>';
+  b+='<h3>Notes</h3><p>'+esc(job.notes||'None')+'</p><p class="fine">Gate hinge side is as seen standing outside the yard, facing the gate. Measured from satellite photos and county property lines, which can be off by a few feet. Find the pins and measure on site before ordering. Fence Panda · (260) 330-7770</p>';
+  $('prodBody').innerHTML=b;$('prod').style.display='block';$('prod').scrollTop=0;
+  if(!pmap){pmap=L.map('prodMap',{zoomControl:false,maxZoom:22});sat().addTo(pmap);pmap.g=L.layerGroup().addTo(pmap)}
+  pmap.invalidateSize();pmap.g.clearLayers();
+  if(job.parcel)L.geoJSON(job.parcel,{style:{color:'#ffd43b',weight:3,fill:false}}).addTo(pmap.g);
+  drawFence(pmap.g,false);
+  const pts=job.runs.flatMap(r=>r.pts);if(job.parcel){const bb=L.geoJSON(job.parcel).getBounds();pts.push([bb.getSouth(),bb.getWest()],[bb.getNorth(),bb.getEast()])}
+  if(pts.length)pmap.fitBounds(L.latLngBounds(pts),{padding:[30,30],maxZoom:21});else pmap.setView(job.center,job.zoom);
+}
+$('prodClose').onclick=()=>{$('prod').style.display='none';map.invalidateSize()};
+$('printBtn').onclick=()=>window.print();
+$('copyBtn').onclick=()=>{if(!navigator.clipboard){toast('Copy is not available here');return}navigator.clipboard.writeText(summaryText()).then(()=>toast('Copied. Paste it into the ServiceTitan job.'),()=>toast('Copy was blocked'))};
+
+// jobs
+function openJobs(){const l=loadAll();
+  $('jobList').innerHTML=l.length?l.map(j=>'<div class="jc" data-open="'+j.id+'"><div class="t"><b>'+esc(j.customer||'No name')+'</b><div class="secs">'+esc(j.address||'No address')+' · '+esc(day(j.updated))+'</div></div><span class="tag'+(j.status==='final'?' f':'')+'">'+(j.status==='final'?'Final':'Draft')+'</span><button class="del" data-deljob="'+j.id+'">Delete</button></div>').join(''):'<div class="empty">No saved sketches yet.</div>';
+  $('jobs').style.display='block'}
+$('jobList').addEventListener('click',e=>{const del=e.target.closest('[data-deljob]');
+  if(del){e.stopPropagation();if(del.dataset.sure){saveAll(loadAll().filter(j=>j.id!==del.dataset.deljob));if(job.id===del.dataset.deljob)loadJob(blankJob());openJobs()}else{del.dataset.sure=1;del.textContent='Tap again'}return}
+  const c=e.target.closest('[data-open]');if(c){const j=loadAll().find(x=>x.id===c.dataset.open);if(j){if(!j.step)j.step=j.status==='final'?4:2;loadJob(j)}$('jobs').style.display='none'}});
+function loadJob(j){job=j;selRun=null;drawing=null;setMode('idle');map.invalidateSize();map.setView(job.center,job.zoom);drawSubject();redraw();renderSide();loadParcels();$('saved').textContent=''}
+$('jobsBtn').onclick=openJobs;$('jobsClose').onclick=()=>$('jobs').style.display='none';
+const fresh=()=>{loadJob(blankJob());$('jobs').style.display='none'};
+$('newBtn').onclick=fresh;$('jobsNew').onclick=fresh;
+renderSide();
+}
+</script>
+</body>
+</html>
