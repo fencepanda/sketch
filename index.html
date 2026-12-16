@@ -354,7 +354,7 @@ function renderSide(){
     else{h+='<div class="big2"><button class="pri" data-a="here">'+IC.pin+' I\'m at the house</button><button data-a="pick">Tap the house on the map</button></div>';
     h+='<div class="or">or search</div><form class="srch" id="srch"><input id="q" placeholder="Address" autocomplete="off" enterkeyhint="search"><button type="submit">Go</button></form>'}
     h+='<label for="fCust">Customer name</label><input id="fCust" value="'+esc(job.customer)+'">';
-    h+='<label for="fJob">ServiceTitan job #</label><input id="fJob" inputmode="numeric" autocomplete="off" placeholder="From the job in ServiceTitan" value="'+esc(job.stJob||'')+'">';
+    h+='<label for="fJob">ServiceTitan job # (optional)</label><input id="fJob" inputmode="numeric" autocomplete="off" placeholder="Leave blank. We match by address." value="'+esc(job.stJob||'')+'">';
     h+='<label for="fRep">Sales rep</label><input id="fRep" value="'+esc(job.rep)+'">';
     h+='<div class="rowb"><button class="go" data-a="next"'+(job.address?'':' disabled')+'>Next: draw the fence</button></div>';
   }
@@ -413,7 +413,7 @@ side.addEventListener('click',e=>{
   else if(a==='pick'){setMode('pick');if(map.getZoom()<17)toast('Zoom in, then tap the house')}
   else if(a==='next'){job.step=Math.min(4,job.step+1);save();renderSide()}
   else if(a&&a.startsWith('back')){job.step=+a.slice(4);renderSide()}
-  else if(a==='final'){if(!job.customer){toast('Add the customer name first (step 1)');return}if(!job.stJob&&!job.noJobOk){job.noJobOk=true;toast('No ServiceTitan job # yet, so it won\'t post to ServiceTitan. Tap Finalize again to finish anyway.',5000);return}job.status='final';job.finalizedAt=new Date().toISOString();selRun=null;setMode('idle');redraw();save(true);renderSide();openProd();toast('Finalized and sent to production')}
+  else if(a==='final'){if(!job.customer){toast('Add the customer name first (step 1)');return}job.status='final';job.finalizedAt=new Date().toISOString();selRun=null;setMode('idle');redraw();save(true);renderSide();openProd();toast('Finalized and sent to production')}
   else if(a==='reopen'){job.status='draft';job.finalizedAt=null;job.step=2;save();redraw();renderSide();toast('Reopened. Finalize again when done.')}
   else if(a==='prod')openProd();
   else if(d.style){run.style=d.style;const hs=styleOf(run.style).heights;if(!hs.includes(run.height))run.height=hs[hs.length-1];job.lastStyle=run.style;job.lastHeight=run.height;redraw();save();renderSide()}
