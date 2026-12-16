@@ -209,7 +209,7 @@ async function sync(){
   if(!navigator.onLine){status('Saved on tablet · syncs when online');return}
   syncing=true;const all=loadAll(),done={};
   for(const id of ids){const j=all.find(x=>x.id===id);if(!j){done[id]='gone';continue}
-    const {error}=await sb.from('sketches').upsert({id:j.id,status:j.status,customer:j.customer||null,address:j.address||null,parcel_id:j.parcelId||null,rep:j.rep||null,finalized_at:j.finalizedAt,data:j,updated_at:j.updated});
+    const {error}=await sb.from('sketches').upsert({id:j.id,status:j.status,customer:j.customer||null,address:j.address||null,parcel_id:j.parcelId||null,rep:j.rep||null,finalized_at:j.finalizedAt,st_job:j.stJob||null,summary:j.status==='final'?summaryFor(j):null,data:j,updated_at:j.updated});
     if(!error)done[id]=j.updated;else console.warn('sync',error.message)}
   const now=loadAll();
   setPending(getPending().filter(id=>{if(!(id in done))return true;if(done[id]==='gone')return false;const j=now.find(x=>x.id===id);return j&&j.updated!==done[id]}));
@@ -354,6 +354,7 @@ function renderSide(){
     else{h+='<div class="big2"><button class="pri" data-a="here">'+IC.pin+' I\'m at the house</button><button data-a="pick">Tap the house on the map</button></div>';
     h+='<div class="or">or search</div><form class="srch" id="srch"><input id="q" placeholder="Address" autocomplete="off" enterkeyhint="search"><button type="submit">Go</button></form>'}
     h+='<label for="fCust">Customer name</label><input id="fCust" value="'+esc(job.customer)+'">';
+    h+='<label for="fJob">ServiceTitan job #</label><input id="fJob" inputmode="numeric" autocomplete="off" placeholder="From the job in ServiceTitan" value="'+esc(job.stJob||'')+'">';
     h+='<label for="fRep">Sales rep</label><input id="fRep" value="'+esc(job.rep)+'">';
     h+='<div class="rowb"><button class="go" data-a="next"'+(job.address?'':' disabled')+'>Next: draw the fence</button></div>';
   }
@@ -398,7 +399,7 @@ const side=$('side');
 side.addEventListener('submit',e=>{e.preventDefault();const q=$('q').value.trim();if(!q)return;
   fetch(GEO+'findAddressCandidates?'+new URLSearchParams({SingleLine:q,f:'json',maxLocations:1,location:'-85.14,41.08',countryCode:'USA'})).then(r=>r.json()).then(d=>{const c=d.candidates&&d.candidates[0];if(!c){toast('Address not found');return}chooseHouse(c.location.y,c.location.x,c.address.replace(/, USA$/,''))}).catch(()=>toast('Search failed. Check your signal.'))});
 side.addEventListener('input',e=>{const el=e.target,d=el.dataset;
-  if(el.id==='fCust')job.customer=el.value;else if(el.id==='fRep'){job.rep=el.value;setRep(el.value)}else if(el.id==='fNotes')job.notes=el.value;
+  if(el.id==='fCust')job.customer=el.value;else if(el.id==='fJob')job.stJob=el.value.replace(/[^0-9]/g,'');else if(el.id==='fRep'){job.rep=el.value;setRep(el.value)}else if(el.id==='fNotes')job.notes=el.value;
   else if(d.note)job.runs.find(r=>r.id===d.note).note=el.value;else if(d.gnote)job.gates.find(g=>g.id===d.gnote).note=el.value;else return;save()});
 side.addEventListener('change',e=>{const d=e.target.dataset;if(d.tear){job.runs.find(r=>r.id===d.tear).tearOut=e.target.checked;save();renderSide()}});
 side.addEventListener('click',e=>{
@@ -412,7 +413,7 @@ side.addEventListener('click',e=>{
   else if(a==='pick'){setMode('pick');if(map.getZoom()<17)toast('Zoom in, then tap the house')}
   else if(a==='next'){job.step=Math.min(4,job.step+1);save();renderSide()}
   else if(a&&a.startsWith('back')){job.step=+a.slice(4);renderSide()}
-  else if(a==='final'){if(!job.customer){toast('Add the customer name first (step 1)');return}job.status='final';job.finalizedAt=new Date().toISOString();selRun=null;setMode('idle');redraw();save(true);renderSide();openProd();toast('Finalized and sent to production')}
+  else if(a==='final'){if(!job.customer){toast('Add the customer name first (step 1)');return}if(!job.stJob&&!job.noJobOk){job.noJobOk=true;toast('No ServiceTitan job # yet, so it won\'t post to ServiceTitan. Tap Finalize again to finish anyway.',5000);return}job.status='final';job.finalizedAt=new Date().toISOString();selRun=null;setMode('idle');redraw();save(true);renderSide();openProd();toast('Finalized and sent to production')}
   else if(a==='reopen'){job.status='draft';job.finalizedAt=null;job.step=2;save();redraw();renderSide();toast('Reopened. Finalize again when done.')}
   else if(a==='prod')openProd();
   else if(d.style){run.style=d.style;const hs=styleOf(run.style).heights;if(!hs.includes(run.height))run.height=hs[hs.length-1];job.lastStyle=run.style;job.lastHeight=run.height;redraw();save();renderSide()}
@@ -428,8 +429,10 @@ side.addEventListener('click',e=>{
 
 // production sheet
 let pmap=null;
+const LINK=id=>'https://fencepanda.github.io/sketch/#s-'+id;
+function summaryFor(j){const k=job;job=j;try{return summaryText()}finally{job=k}}
 function summaryText(){const t=totals(),o=[];
-  o.push('FENCE PANDA PRODUCTION SKETCH'+(job.status==='final'?'':' (DRAFT)'),'Customer: '+job.customer,'Address: '+job.address,(job.parcelId?'Parcel: '+job.parcelId:''),'Sales rep: '+job.rep+(job.finalizedAt?' · Finalized '+when(job.finalizedAt):''),'','FENCE');
+  o.push('FENCE PANDA PRODUCTION SKETCH'+(job.status==='final'?'':' (DRAFT)'),'Customer: '+job.customer,'Address: '+job.address,(job.stJob?'ServiceTitan job: '+job.stJob:''),(job.parcelId?'Parcel: '+job.parcelId:''),'Sales rep: '+job.rep+(job.finalizedAt?' · Finalized '+when(job.finalizedAt):''),'','FENCE');
   t.by.forEach(b=>o.push('- '+styleOf(b.style).name+', '+b.height+' ft: '+Math.round(b.ft)+' ft'));o.push('Total fence (gates taken out): '+Math.round(t.fence)+' ft','','GATES');
   job.gates.forEach((g,i)=>o.push('- G'+(i+1)+': '+gateOf(g.type).name+', Run '+letter(job.runs.findIndex(r=>r.id===g.runId))+' at '+Math.round(g.at)+' ft, swings '+(g.swing==='In'?'into yard':'out of yard')+', hinge '+g.hinge.toLowerCase()+' (seen from outside)'+(g.note?' · '+g.note:'')));if(!job.gates.length)o.push('- None');
   o.push('','RUNS');job.runs.forEach((r,i)=>o.push('- Run '+letter(i)+': '+Math.round(runLen(r))+' ft ('+r.pts.slice(1).map((p,j)=>Math.round(dFt(r.pts[j],p))).join(' + ')+'), '+styleOf(r.style).name+' '+r.height+' ft'+(r.tearOut?', remove old fence':'')+(r.note?' · '+r.note:'')));
@@ -438,7 +441,7 @@ function summaryText(){const t=totals(),o=[];
 function openProd(){
   const t=totals(),fin=job.status==='final';
   $('prodHead').innerHTML='<div class="ph"><h1>Fence Panda<br>production sketch</h1><div class="stamp'+(fin?'':' d')+'">'+(fin?'FINAL<br>'+esc(day(job.finalizedAt)):'DRAFT<br>Not finalized')+'</div></div>'+
-   '<div class="facts"><div>Customer<b>'+esc(job.customer||'—')+'</b></div><div>Address<b>'+esc(job.address||'—')+'</b></div><div>Parcel ID<b>'+esc(job.parcelId||'—')+'</b></div><div>Sales rep<b>'+esc(job.rep||'—')+'</b></div><div class="x">Fence<b>'+ft(t.fence)+'</b></div><div class="x">Gates<b>'+job.gates.length+'</b></div></div>';
+   '<div class="facts"><div>Customer<b>'+esc(job.customer||'—')+'</b></div><div>Address<b>'+esc(job.address||'—')+'</b></div><div>ServiceTitan job<b>'+esc(job.stJob||'—')+'</b></div><div>Parcel ID<b>'+esc(job.parcelId||'—')+'</b></div><div>Sales rep<b>'+esc(job.rep||'—')+'</b></div><div class="x">Fence<b>'+ft(t.fence)+'</b></div><div class="x">Gates<b>'+job.gates.length+'</b></div></div>';
   let b='<h3>Fence by style</h3><table><tr><th>Style</th><th>Height</th><th class="r">Feet</th></tr>'+t.by.map(x=>'<tr><td>'+esc(styleOf(x.style).name)+'</td><td>'+x.height+' ft</td><td class="r"><b>'+ft(x.ft)+'</b></td></tr>').join('')+'</table>';
   b+='<h3>Runs</h3><table><tr><th>Run</th><th>Sections</th><th class="r">Total</th><th>Notes</th></tr>'+job.runs.map((r,ri)=>'<tr><td><b>'+letter(ri)+'</b><br>'+esc(styleOf(r.style).name)+', '+r.height+' ft</td><td>'+r.pts.slice(1).map((p,i)=>letter(ri)+(i+1)+': '+ft(dFt(r.pts[i],p))).join('<br>')+'</td><td class="r"><b>'+ft(runLen(r))+'</b></td><td>'+(r.tearOut?'<b>Remove old fence.</b> ':'')+esc(r.note)+'</td></tr>').join('')+'</table>';
   b+='<h3>Gates</h3><table><tr><th>Gate</th><th>Size</th><th>Location</th><th>Swing and hinge</th><th>Note</th></tr>'+(job.gates.map((g,i)=>'<tr><td><b>G'+(i+1)+'</b></td><td>'+gateOf(g.type).name+'</td><td>Run '+letter(job.runs.findIndex(r=>r.id===g.runId))+', centered '+ft(g.at)+' from start</td><td>'+(g.swing==='In'?'Into yard':'Out of yard')+', hinge '+esc(g.hinge.toLowerCase())+'</td><td>'+esc(g.note)+'</td></tr>').join('')||'<tr><td colspan="5">No gates</td></tr>')+'</table>';
@@ -502,7 +505,8 @@ $('authBody').addEventListener('submit',async e=>{e.preventDefault();
 $('authBody').addEventListener('click',async e=>{
   if(e.target.id==='aForgot'){const em=$('aEm').value.trim();if(!em){authErr('Type your email first.');return}await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});authView('sent')}
   if(e.target.id==='aBack')authView('login')});
-function signedIn(u){user=u;$('auth').style.display='none';
+function openFromLink(){const m=location.hash.match(/^#s-([a-z0-9]+)$/);if(!m||!sb)return;const id=m[1];history.replaceState(null,'',location.pathname);const loc=loadAll().find(x=>x.id===id);if(loc){openJob(loc);return}sb.from('sketches').select('data').eq('id',id).single().then(({data,error})=>{if(error||!data){toast('Could not open that sketch');return}const j=data.data;saveAll([j,...loadAll().filter(x=>x.id!==j.id)]);openJob(j)})}
+function signedIn(u){user=u;$('auth').style.display='none';setTimeout(openFromLink,0);
   if(!getRep()){const n=(u.user_metadata&&u.user_metadata.full_name)||title(String(u.email||'').split('@')[0].replace(/[._-]+/g,' '));setRep(n);if(!job.rep){job.rep=n;renderSide()}}
   sync()}
 renderSide();
