@@ -668,7 +668,7 @@ async function sendST(){
 $('sendBtn').onclick=()=>{if(job.status!=='final'){toast('Finalize the sketch first');return}sendST()};
 
 // ---- ServiceTitan appointments (Zapier copies today's and tomorrow's into Supabase when asked)
-let appts=[],apptsAt=null,apptBusy=false;
+let appts=[],apptsAt=null,apptBusy=false,isAdm=false;
 const dayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 const apptWhen=a=>{const d=new Date(a.starts_at),t=new Date(),tm=new Date(t.getTime()+86400000);
   const day=d.toDateString()===t.toDateString()?'Today':d.toDateString()===tm.toDateString()?'Tomorrow':d.toLocaleDateString('en-US',{weekday:'short'});
@@ -676,13 +676,14 @@ const apptWhen=a=>{const d=new Date(a.starts_at),t=new Date(),tm=new Date(t.getT
 const isMine=a=>{const me=String(getRep()||job.rep||'').toLowerCase().trim().split(/\s+/)[0];if(!me)return false;
   return String(a.techs||'').toLowerCase().split(/,\s*/).some(n=>{const f=n.trim().split(/\s+/)[0];return !!f&&(f.startsWith(me)||me.startsWith(f))})};
 function apptHtml(){
-  const me=String(getRep()||job.rep||'').trim(),list=me?appts.filter(isMine):[];
-  let h='<div class="appts"><div class="ah"><b>My appointments</b><button class="link" data-a="apref"'+(apptBusy?' disabled':'')+'>'+(apptBusy?'Updating…':'Refresh')+'</button></div>';
-  if(!me)h+='<div class="empty">Sign out and back in to load your appointments.</div>';
-  else if(!list.length)h+='<div class="empty">'+(apptBusy?'Getting appointments from ServiceTitan…':'No appointments assigned to you today or tomorrow.')+'</div>';
-  h+=list.map(a=>'<button class="appt" data-appt="'+a.id+'"><span class="tm">'+apptWhen(a)+'</span><span class="nm">'+esc(a.customer_name||'Customer')+'</span><span class="ad">'+esc(a.address||'No address on the job')+'</span><span class="jt">'+esc(a.job_type||'Job')+' · #'+esc(a.job_id)+'</span></button>').join('');
+  const me=String(getRep()||job.rep||'').trim(),list=isAdm?appts:(me?appts.filter(isMine):[]);
+  let h='<div class="appts"><div class="ah"><b>'+(isAdm?'All appointments':'My appointments')+'</b><button class="link" data-a="apref"'+(apptBusy?' disabled':'')+'>'+(apptBusy?'Updating…':'Refresh')+'</button></div>';
+  if(!isAdm&&!me)h+='<div class="empty">Sign out and back in to load your appointments.</div>';
+  else if(!list.length)h+='<div class="empty">'+(apptBusy?'Getting appointments from ServiceTitan…':isAdm?'No appointments today or tomorrow.':'No appointments assigned to you today or tomorrow.')+'</div>';
+  h+=list.map(a=>'<button class="appt" data-appt="'+a.id+'"><span class="tm">'+apptWhen(a)+'</span><span class="nm">'+esc(a.customer_name||'Customer')+'</span><span class="ad">'+esc(a.address||'No address on the job')+'</span><span class="jt">'+esc(a.job_type||'Job')+' · #'+esc(a.job_id)+(isAdm?' · '+esc(a.techs||'No rep assigned'):'')+'</span></button>').join('');
   return h+'<div class="or">or find the house</div></div>'}
 async function loadAppts(){if(!sb||!user)return;
+  try{const r=await sb.rpc('is_admin');isAdm=!r.error&&r.data===true}catch(e){isAdm=false}
   const from=dayStart(),to=new Date(from.getTime()+2*86400000);
   const {data,error}=await sb.from('st_appointments').select('id,job_id,starts_at,status,customer_name,address,lat,lng,techs,job_type').gte('starts_at',from.toISOString()).lt('starts_at',to.toISOString()).order('starts_at',{ascending:true});
   if(!error)appts=(data||[]).filter(a=>!/cancel/i.test(a.status||''));
