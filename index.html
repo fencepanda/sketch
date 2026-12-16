@@ -330,8 +330,10 @@ function addPoint(ll,fromMap){
   if(!r){r={id:uid(),pts:[]};job.runs.push(r);drawing=r.id}
   let add=[ll];
   if(fromMap&&job.snapLine!==false){const sn=snapLine(ll);if(sn){add=[sn.ll];const last=r.pts[r.pts.length-1],ls=last&&snapLine(last,0.4);if(ls)add=followRing(ls.s,sn.s).concat(add)}}
-  const last=r.pts[r.pts.length-1],nl=add[add.length-1];if(last&&add.length===1&&last[0]===nl[0]&&last[1]===nl[1]){hist.pop();return}
-  r.pts.push(...add);changed();
+  const last=r.pts[r.pts.length-1],near=(a,b)=>map.distance(L.latLng(a),L.latLng(b))<0.6,out=[];
+  add.forEach((q,k)=>{const prev=out.length?out[out.length-1]:last;if(prev&&near(prev,q)){if(k===add.length-1&&out.length)out[out.length-1]=q}else out.push(q)});
+  if(!out.length){hist.pop();return}
+  r.pts.push(...out);changed();
 }
 // the lot's outer boundary as [lat,lng] corners (no repeated last point)
 function ring(){const g=job.parcel;if(!g)return null;const polys=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];if(!polys.length)return null;
@@ -349,6 +351,8 @@ function snapLine(ll,maxM){const R=ring();if(!R)return null;const P=L.latLng(ll)
   for(let i=0;i<n;i++){const A=map.latLngToContainerPoint(R[i]),B=map.latLngToContainerPoint(R[(i+1)%n]),c=L.LineUtil.closestPointOnSegment(p,A,B),d=p.distanceTo(c);
     if(!best||d<best.d){const len=A.distanceTo(B),q=map.containerPointToLatLng(c);best={d,s:i+(len?A.distanceTo(c)/len:0),ll:[q.lat,q.lng]}}}
   if(!best)return null;if(maxM!=null)return map.distance(P,L.latLng(best.ll))<=maxM?best:null;
+  // a tap near a lot corner lands exactly on the corner (no 1-ft slivers past it)
+  let cb=null;R.forEach((c,i)=>{const d=p.distanceTo(map.latLngToContainerPoint(c));if(d<=26&&map.distance(P,L.latLng(c))<=4&&(!cb||d<cb.d))cb={d,s:i,ll:[c[0],c[1]]}});if(cb)return cb;
   return best.d<=22&&map.distance(P,L.latLng(best.ll))<=3?best:null}
 // corners of the property line between two spots on it, the shorter way round
 function followRing(sA,sB){const R=ring(),n=R.length;if(Math.abs(sA-sB)<1e-9)return[];
