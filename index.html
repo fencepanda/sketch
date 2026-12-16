@@ -132,10 +132,30 @@ td.r,th.r{text-align:right}
 .tag.f{background:#e8f5ec;color:#1b6e2e}
 @media print{#app,.bar,#jobs,#toast{display:none!important}#prod{display:block!important;position:static}.overin{padding:0;max-width:none}#prodMap{height:500px}}
 </style>
-<div id="jobs" class="over"><div class="overin"><div class="bar"><button class="pri" id="jobsNew">Start a new sketch</button><button id="jobsClose">Close</button></div><h2>Saved sketches on this device</h2><div id="jobList"></div></div></div>
+<style>
+#auth{position:fixed;inset:0;z-index:4000;background:var(--ink);color:#fff;display:none;overflow:auto}
+#auth .box{max-width:400px;margin:10vh auto;padding:24px}
+#auth h1{font-size:34px;line-height:1.05;margin:0 0 6px}
+#auth p{color:#bbb;margin:0 0 18px}
+#auth label{color:#bbb}
+#auth input{background:#fff}
+#auth button{width:100%;margin-top:16px}
+#auth .go{min-height:54px;font-size:17px}
+#auth .link{color:#fff;width:auto;margin-top:12px}
+#auth .err{background:#4a1d1d;border-radius:10px;padding:10px 12px;margin-top:14px;display:none}
+.who{display:flex;align-items:center;gap:10px;margin:18px 0 6px;color:var(--muted);font-size:14px}
+.who b{color:var(--ink)}
+.filt{display:flex;gap:6px;margin:6px 0 4px;flex-wrap:wrap}
+.filt button{min-height:40px;padding:6px 14px;font-size:15px;border-color:var(--line)}
+.filt button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.jc .by{font-size:13px;color:var(--muted)}
+</style>
+<div id="auth"><div class="box"><h1>Fence Panda<br>Sketch</h1><div id="authBody"></div></div></div>
+<div id="jobs" class="over"><div class="overin"><div class="bar"><button class="pri" id="jobsNew">Start a new sketch</button><button id="jobsClose">Close</button></div><h2>Sketches</h2><div class="filt" id="filt"></div><div id="jobList"></div><div class="who" id="who"></div></div></div>
 <div id="prod" class="over ov"><div class="overin"><div class="bar"><button class="pri" id="printBtn">Print or save PDF</button><button id="copyBtn">Copy for ServiceTitan</button><button id="prodClose">Back to sketch</button></div><div id="prodHead"></div><div id="prodMap"></div><p class="fine" style="margin:6px 0 0">Yellow: county property line (approximate). Orange: gates. Labels show each section's length.</p><div id="prodBody"></div></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script>
 {
 const STYLES=[
@@ -167,6 +187,14 @@ const ft=n=>Math.round(n).toLocaleString('en-US')+"'";
 const day=d=>new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 const when=d=>new Date(d).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
 const title=s=>String(s||'').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+// ---- Supabase (cloud save). The publishable key is meant to be public; row security only lets signed-in staff in.
+const SB_URL='https://xzkcfxxloyzxpvwepxai.supabase.co',SB_KEY='sb_publishable_RyoC2SOM9UWYyRj5phryRg_T3QTZnXv',PKEY='fpSketchPending';
+const authFlow=(location.hash.match(/type=(invite|recovery)/)||[])[1]||'';
+const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+let user=null,syncT=null,syncing=false;
+const getPending=()=>{try{return JSON.parse(localStorage.getItem(PKEY)||'[]')}catch(e){return[]}};
+const setPending=a=>{try{localStorage.setItem(PKEY,JSON.stringify([...new Set(a)]))}catch(e){}};
+const status=t=>{$('saved').textContent=t};
 
 // storage
 function loadAll(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}}
@@ -175,7 +203,21 @@ const getRep=()=>{try{return localStorage.getItem(REPKEY)||''}catch(e){return''}
 const setRep=v=>{try{localStorage.setItem(REPKEY,v)}catch(e){}};
 const blankJob=()=>({id:uid(),customer:'',address:'',parcelId:'',parcel:null,rep:getRep(),notes:'',status:'draft',finalizedAt:null,created:new Date().toISOString(),updated:new Date().toISOString(),center:[41.0793,-85.1394],zoom:12,runs:[],gates:[],lastStyle:'cedar',lastHeight:6,step:1});
 let job=blankJob();
-function save(){job.updated=new Date().toISOString();const c=map.getCenter();job.center=[c.lat,c.lng];job.zoom=map.getZoom();const l=loadAll().filter(j=>j.id!==job.id);if(job.address||job.runs.length||job.customer)l.unshift(job);$('saved').textContent=saveAll(l)?'Saved':'Not saved';}
+function save(now){job.updated=new Date().toISOString();const c=map.getCenter();job.center=[c.lat,c.lng];job.zoom=map.getZoom();const l=loadAll().filter(j=>j.id!==job.id);if(!(job.address||job.runs.length||job.customer))return;l.unshift(job);if(!saveAll(l)){status('Not saved');return}setPending([...getPending(),job.id]);status('Saving…');clearTimeout(syncT);syncT=setTimeout(sync,now?0:1200)}
+async function sync(){
+  if(!sb||!user||syncing)return;const ids=getPending();if(!ids.length){status('Saved');return}
+  if(!navigator.onLine){status('Saved on tablet · syncs when online');return}
+  syncing=true;const all=loadAll(),done={};
+  for(const id of ids){const j=all.find(x=>x.id===id);if(!j){done[id]='gone';continue}
+    const {error}=await sb.from('sketches').upsert({id:j.id,status:j.status,customer:j.customer||null,address:j.address||null,parcel_id:j.parcelId||null,rep:j.rep||null,finalized_at:j.finalizedAt,data:j,updated_at:j.updated});
+    if(!error)done[id]=j.updated;else console.warn('sync',error.message)}
+  const now=loadAll();
+  setPending(getPending().filter(id=>{if(!(id in done))return true;if(done[id]==='gone')return false;const j=now.find(x=>x.id===id);return j&&j.updated!==done[id]}));
+  syncing=false;const left=getPending();
+  status(left.length?'Saved on tablet · syncs when online':'Saved');
+  if(left.some(id=>id in done&&done[id]!=='gone'))setTimeout(sync,300);
+}
+addEventListener('online',()=>sync());
 
 // map
 const map=L.map('map',{maxZoom:22,doubleClickZoom:false,zoomControl:false}).setView(job.center,job.zoom);
@@ -370,7 +412,7 @@ side.addEventListener('click',e=>{
   else if(a==='pick'){setMode('pick');if(map.getZoom()<17)toast('Zoom in, then tap the house')}
   else if(a==='next'){job.step=Math.min(4,job.step+1);save();renderSide()}
   else if(a&&a.startsWith('back')){job.step=+a.slice(4);renderSide()}
-  else if(a==='final'){if(!job.customer){toast('Add the customer name first (step 1)');return}job.status='final';job.finalizedAt=new Date().toISOString();selRun=null;setMode('idle');redraw();save();renderSide();openProd()}
+  else if(a==='final'){if(!job.customer){toast('Add the customer name first (step 1)');return}job.status='final';job.finalizedAt=new Date().toISOString();selRun=null;setMode('idle');redraw();save(true);renderSide();openProd();toast('Finalized and sent to production')}
   else if(a==='reopen'){job.status='draft';job.finalizedAt=null;job.step=2;save();redraw();renderSide();toast('Reopened. Finalize again when done.')}
   else if(a==='prod')openProd();
   else if(d.style){run.style=d.style;const hs=styleOf(run.style).heights;if(!hs.includes(run.height))run.height=hs[hs.length-1];job.lastStyle=run.style;job.lastHeight=run.height;redraw();save();renderSide()}
@@ -415,17 +457,63 @@ $('printBtn').onclick=()=>window.print();
 $('copyBtn').onclick=()=>{if(!navigator.clipboard){toast('Copy is not available here');return}navigator.clipboard.writeText(summaryText()).then(()=>toast('Copied. Paste it into the ServiceTitan job.'),()=>toast('Copy was blocked'))};
 
 // jobs
-function openJobs(){const l=loadAll();
-  $('jobList').innerHTML=l.length?l.map(j=>'<div class="jc" data-open="'+j.id+'"><div class="t"><b>'+esc(j.customer||'No name')+'</b><div class="secs">'+esc(j.address||'No address')+' · '+esc(day(j.updated))+'</div></div><span class="tag'+(j.status==='final'?' f':'')+'">'+(j.status==='final'?'Final':'Draft')+'</span><button class="del" data-deljob="'+j.id+'">Delete</button></div>').join(''):'<div class="empty">No saved sketches yet.</div>';
-  $('jobs').style.display='block'}
+let jf='all',cloud=[];
+function jobRows(){
+  const loc=loadAll(),m=new Map();
+  cloud.forEach(r=>m.set(r.id,{id:r.id,customer:r.customer,address:r.address,rep:r.rep,status:r.status,updated:r.updated_at,cloud:true}));
+  loc.forEach(j=>{const c=m.get(j.id);if(!c||new Date(j.updated)>=new Date(c.updated))m.set(j.id,{id:j.id,customer:j.customer,address:j.address,rep:j.rep,status:j.status,updated:j.updated,cloud:!!c,local:true})});
+  return[...m.values()].filter(j=>jf==='all'||(jf==='final'?j.status==='final':j.status!=='final')).sort((a,b)=>new Date(b.updated)-new Date(a.updated));
+}
+function renderJobs(){
+  $('filt').innerHTML=[['all','All'],['draft','Drafts'],['final','Ready for production']].map(([k,t])=>'<button data-f="'+k+'" class="'+(jf===k?'on':'')+'">'+t+'</button>').join('');
+  const l=jobRows(),pend=getPending();
+  $('jobList').innerHTML=l.length?l.map(j=>'<div class="jc" data-open="'+esc(j.id)+'"><div class="t"><b>'+esc(j.customer||'No name')+'</b><div class="secs">'+esc(j.address||'No address')+'</div><div class="by">'+esc(j.rep||'No rep')+' · '+esc(day(j.updated))+(pend.includes(j.id)?' · not synced yet':'')+'</div></div><span class="tag'+(j.status==='final'?' f':'')+'">'+(j.status==='final'?'Final':'Draft')+'</span>'+(j.status==='final'?'':'<button class="del" data-deljob="'+esc(j.id)+'">Delete</button>')+'</div>').join(''):'<div class="empty">'+(jf==='final'?'Nothing finalized yet.':'No sketches yet.')+'</div>';
+  $('who').innerHTML=user?'Signed in as <b>'+esc(user.email)+'</b> <button class="link" id="signOut">Sign out</button>':'';
+}
+async function openJobs(){$('jobs').style.display='block';renderJobs();
+  if(sb&&user&&navigator.onLine){const {data,error}=await sb.from('sketches').select('id,status,customer,address,rep,updated_at').order('updated_at',{ascending:false}).limit(300);if(!error){cloud=data||[];renderJobs()}else toast('Could not load sketches from the cloud')}}
+$('filt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){jf=b.dataset.f;renderJobs()}});
+$('who').addEventListener('click',async e=>{if(e.target.id!=='signOut')return;
+  if(getPending().length){await sync();if(getPending().length){toast('Some sketches have not synced yet. Get online first.',4000);return}}
+  await sb.auth.signOut();try{localStorage.removeItem(KEY);localStorage.removeItem(PKEY)}catch(x){}location.reload()});
 $('jobList').addEventListener('click',e=>{const del=e.target.closest('[data-deljob]');
-  if(del){e.stopPropagation();if(del.dataset.sure){saveAll(loadAll().filter(j=>j.id!==del.dataset.deljob));if(job.id===del.dataset.deljob)loadJob(blankJob());openJobs()}else{del.dataset.sure=1;del.textContent='Tap again'}return}
-  const c=e.target.closest('[data-open]');if(c){const j=loadAll().find(x=>x.id===c.dataset.open);if(j){if(!j.step)j.step=j.status==='final'?4:2;loadJob(j)}$('jobs').style.display='none'}});
+  if(del){e.stopPropagation();const id=del.dataset.deljob;if(del.dataset.sure){saveAll(loadAll().filter(j=>j.id!==id));setPending(getPending().filter(x=>x!==id));cloud=cloud.filter(r=>r.id!==id);if(sb&&user)sb.from('sketches').delete().eq('id',id).then(({error})=>{if(error)toast('Deleted here, but not from the cloud')});if(job.id===id)loadJob(blankJob());renderJobs()}else{del.dataset.sure=1;del.textContent='Tap again'}return}
+  const c=e.target.closest('[data-open]');if(!c)return;const id=c.dataset.open;
+  const loc=loadAll().find(x=>x.id===id),cr=cloud.find(r=>r.id===id);
+  if(loc&&(!cr||new Date(loc.updated)>=new Date(cr.updated_at))){openJob(loc);return}
+  sb.from('sketches').select('data').eq('id',id).single().then(({data,error})=>{if(error||!data){toast('Could not open that sketch');return}const j=data.data;saveAll([j,...loadAll().filter(x=>x.id!==j.id)]);openJob(j)})});
+function openJob(j){if(!j.step)j.step=j.status==='final'?4:2;loadJob(j);$('jobs').style.display='none'}
 function loadJob(j){job=j;selRun=null;drawing=null;setMode('idle');map.invalidateSize();map.setView(job.center,job.zoom);drawSubject();redraw();renderSide();loadParcels();$('saved').textContent=''}
 $('jobsBtn').onclick=openJobs;$('jobsClose').onclick=()=>$('jobs').style.display='none';
 const fresh=()=>{loadJob(blankJob());$('jobs').style.display='none'};
 $('newBtn').onclick=fresh;$('jobsNew').onclick=fresh;
+// ---- sign in
+function authView(v,msg){
+  const a=$('auth'),b=$('authBody');a.style.display='block';
+  if(v==='login')b.innerHTML='<p>Sign in with your Fence Panda email.</p><form id="fLogin"><label for="aEm">Email</label><input id="aEm" type="email" autocomplete="username" required><label for="aPw">Password</label><input id="aPw" type="password" autocomplete="current-password" required><button class="go" type="submit">Sign in</button></form><button class="link" id="aForgot">Forgot password?</button><div class="err" id="aErr"></div>';
+  if(v==='setpw')b.innerHTML='<p>'+(authFlow==='invite'?'Welcome. Create your password to finish setting up.':'Choose a new password.')+'</p><form id="fPw"><label for="aN1">New password</label><input id="aN1" type="password" autocomplete="new-password" minlength="8" required><label for="aN2">Type it again</label><input id="aN2" type="password" autocomplete="new-password" minlength="8" required><button class="go" type="submit">Save password</button></form><div class="err" id="aErr"></div>';
+  if(v==='sent')b.innerHTML='<p>Check your email for a link to reset your password.</p><button class="pri" id="aBack" style="background:#fff;color:#111">Back to sign in</button>';
+  if(msg){const e=$('aErr');if(e){e.textContent=msg;e.style.display='block'}}
+}
+const authErr=m=>{const e=$('aErr');if(e){e.textContent=m;e.style.display='block'}};
+$('authBody').addEventListener('submit',async e=>{e.preventDefault();
+  if(e.target.id==='fLogin'){const {data,error}=await sb.auth.signInWithPassword({email:$('aEm').value.trim(),password:$('aPw').value});if(error){authErr(navigator.onLine?'That email and password did not match.':'No internet connection.');return}signedIn(data.user)}
+  if(e.target.id==='fPw'){if($('aN1').value!==$('aN2').value){authErr('The passwords do not match.');return}const {data,error}=await sb.auth.updateUser({password:$('aN1').value});if(error){authErr(error.message);return}history.replaceState(null,'',location.pathname);signedIn(data.user)}});
+$('authBody').addEventListener('click',async e=>{
+  if(e.target.id==='aForgot'){const em=$('aEm').value.trim();if(!em){authErr('Type your email first.');return}await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});authView('sent')}
+  if(e.target.id==='aBack')authView('login')});
+function signedIn(u){user=u;$('auth').style.display='none';
+  if(!getRep()){const n=(u.user_metadata&&u.user_metadata.full_name)||title(String(u.email||'').split('@')[0].replace(/[._-]+/g,' '));setRep(n);if(!job.rep){job.rep=n;renderSide()}}
+  sync()}
 renderSide();
+(async()=>{
+  if(!sb){toast('Cloud sync could not load. Sketches save on this tablet.',5000);return}
+  const {data}=await sb.auth.getSession();const u=data&&data.session&&data.session.user;
+  if(u&&authFlow){authView('setpw');user=u;return}
+  if(u){signedIn(u);return}
+  authView('login');
+})();
+sb&&sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY'){user=ses&&ses.user;authView('setpw')}});
 }
 </script>
 </body>
