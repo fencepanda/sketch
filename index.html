@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="FP Sketch">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="description" content="Fence Panda's in-home fence sketch tool for sales reps: satellite map, property lines, fence runs with footage, gates, and a production sheet.">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="vendor/leaflet.css">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#111;--bg:#fff;--line:#e6e6e6;--muted:#6b6b6b;--soft:#f5f5f3;--accent:#2f9e44;--warn:#d6336c}
@@ -57,7 +57,7 @@ header button{min-height:38px;padding:6px 14px;border-color:#555;background:#111
 .gbar button{min-height:46px;padding:8px 12px;font-size:15px;border-color:var(--line)}
 .gbar button.on{background:#ff922b;border-color:#111}
 .gbar .pri{border-color:var(--ink)}
-@media(max-width:520px){#tools{bottom:10px;padding:0 6px}.tbar{flex-wrap:nowrap;gap:6px}.tbar>button{min-height:48px;padding:8px 12px;font-size:15px}.seg button{min-height:42px;padding:6px 12px;font-size:15px}.tx{display:none}.gbar{padding:6px;gap:4px}.gbar button{min-height:40px;padding:6px 9px;font-size:14px}#hint{padding:9px 12px;font-size:15px}}
+@media(max-width:520px){.seg svg.i{display:none}#tools{bottom:10px;padding:0 6px}.tbar{flex-wrap:nowrap;gap:6px}.tbar>button{min-height:48px;padding:8px 12px;font-size:15px}.seg button{min-height:42px;padding:6px 12px;font-size:15px}.tx{display:none}.gbar{padding:6px;gap:4px}.gbar button{min-height:40px;padding:6px 9px;font-size:14px}#hint{padding:9px 12px;font-size:15px}}
 #locate{position:absolute;right:12px;top:12px;z-index:800;min-height:48px;width:48px;padding:0;box-shadow:0 4px 14px #0004}
 </style>
 <div id="app">
@@ -168,6 +168,30 @@ img.sig{max-width:420px;width:100%;border:1px solid var(--line);border-radius:8p
 #signArea{margin-top:8px}
 @media print{#signArea input,#signArea button,#signArea .padwrap,#signArea label{display:none!important}}
 
+.pinm{width:28px;height:28px;border-radius:50%;background:#c92a2a;color:#fff;border:2.5px solid #fff;margin:-14px 0 0 -14px;box-shadow:0 1px 6px #0009;font:800 14px/23px "Hanken Grotesk",sans-serif;text-align:center}
+.pn{width:28px;height:28px;flex:none;border-radius:50%;background:#c92a2a;color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center}
+.li[data-pin]{cursor:pointer}
+.pth{width:52px;height:52px;object-fit:cover;border-radius:8px;flex:none;background:var(--soft)}
+.pbig{width:100%;max-height:34vh;object-fit:contain;border-radius:10px;background:var(--soft);display:block;margin-top:10px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:8px}
+.pgrid figure{margin:0;break-inside:avoid;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.pgrid img{width:100%;height:190px;object-fit:cover;display:block;background:var(--soft)}
+.pgrid figcaption{display:flex;gap:10px;align-items:center;padding:10px}
+.ypic{width:100%;max-height:520px;object-fit:contain;border-radius:10px;display:block;background:var(--soft)}
+.offer{border:1.5px solid var(--accent);background:#e8f5ec;border-radius:12px;padding:14px;margin:12px 0}
+.offer b{display:block;font-size:17px}
+.offer button{width:100%;margin-top:10px}
+.ir{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.ir .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ir .top .n{flex:1;min-width:84px;font-weight:800;font-size:17px}
+.ir .top button{min-height:44px;padding:8px 11px;font-size:15px}
+.ir .top button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.ir .top button.on.chg{background:#e8590c;border-color:#e8590c}
+.ir .more{display:grid;grid-template-columns:120px 1fr;gap:10px}
+.ver{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}
+.ver .t{flex:1}
+#mBox .chips{margin-top:10px}
+#mBox{max-height:92vh;overflow:auto}
 .me{width:18px;height:18px;border-radius:50%;background:#1c7ed6;border:3px solid #fff;margin:-9px 0 0 -9px;box-shadow:0 0 0 6px #1c7ed644}
 #toast{pointer-events:none;position:absolute;left:50%;top:76px;transform:translateX(-50%);text-align:center;background:#111;color:#fff;padding:12px 18px;border-radius:10px;display:none;z-index:3000;max-width:90vw;font-weight:600;box-shadow:0 6px 24px #0006}
 @media(max-width:860px){
@@ -203,7 +227,7 @@ img.sig{max-width:420px;width:100%;border:1px solid var(--line);border-radius:8p
 .jc .t{flex:1}
 .tag{font-size:12px;font-weight:800;padding:3px 8px;border-radius:20px;background:var(--soft)}
 .tag.f{background:#e8f5ec;color:#1b6e2e}
-@media print{#app,.bar,#jobs,#toast{display:none!important}#prod{display:block!important;position:static}.overin{padding:0;max-width:none}#prodMap{height:500px}}
+@media print{#app,.bar,#jobs,#toast,#inst,#histv{display:none!important}#prod{display:block!important;position:static}.overin{padding:0;max-width:none}#prodMap{height:500px}}
 </style>
 <style>
 #auth{position:fixed;inset:0;z-index:4000;background:var(--ink);color:#fff;display:none;overflow:auto}
@@ -226,10 +250,14 @@ img.sig{max-width:420px;width:100%;border:1px solid var(--line);border-radius:8p
 <div id="auth"><div class="box"><h1>Fence Panda<br>Sketch</h1><div id="authBody"></div></div></div>
 <div id="jobs" class="over"><div class="overin"><div class="bar"><button class="pri" id="jobsNew">Start a new sketch</button><button id="jobsClose">Close</button></div><h2>Sketches</h2><div class="filt" id="filt"></div><div id="jobList"></div><div class="who" id="who"></div></div></div>
 <div id="meas" class="modal" role="dialog" aria-modal="true"><form class="mbox" id="mForm"><h3 id="mT"></h3><p class="sub" id="mS"></p><div class="mrow"><input id="mIn" inputmode="decimal" autocomplete="off" placeholder="0"><span>ft</span></div><div class="rowb"><button type="button" class="ghost" id="mSat">Use satellite</button><button type="submit" class="go">Save</button></div><button type="button" class="link" id="mX">Cancel</button></form></div>
-<div id="prod" class="over ov"><div class="overin"><div class="bar"><button class="pri" id="sendBtn">Send to ServiceTitan</button><button id="copyBtn">Copy text</button><button id="printBtn">Print or save PDF</button><button id="prodClose">Back to sketch</button></div><div id="prodHead"></div><div id="prodMap"></div><p class="fine" style="margin:6px 0 0">Yellow: county property line (approximate). Orange: gates. Labels show each section's length.</p><div id="prodBody"></div><div id="signArea"></div></div></div>
+<div id="pinM" class="modal" role="dialog" aria-modal="true"><div class="mbox" id="mBox"></div></div><input type="file" id="pinF" accept="image/*" hidden>
+<div id="inst" class="over"><div class="overin" id="instB"></div></div>
+<div id="histv" class="over"><div class="overin" id="histB"></div></div>
+<div id="prod" class="over ov"><div class="overin"><div class="bar" id="prodBar"><button class="pri" id="sendBtn">Send to ServiceTitan</button><button id="copyBtn">Copy text</button><button id="printBtn">Print or save PDF</button><button id="prodClose">Back to sketch</button></div><div id="prodHead"></div><div id="prodMap"></div><p class="fine" style="margin:6px 0 0">Yellow: county property line (approximate). Orange: gates. Red numbers: flags. Labels show each section's length.</p><div id="prodBody"></div><div id="signArea"></div></div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="yard.js"></script>
 <script>
 {
 const GATES=[{id:'w4',name:"4' walk",w:4},{id:'w5',name:"5' walk",w:5},{id:'d8',name:"8' double",w:8},{id:'d10',name:"10' double",w:10}];
@@ -239,6 +267,7 @@ const FT=3.28084,KEY='fpSketchJobs',REPKEY='fpSketchRep';
 const IC={pin:'<svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
  line:'<svg class="i" viewBox="0 0 24 24"><path d="M4 18 10 8l6 6 4-8"/><circle cx="4" cy="18" r="1.5"/><circle cx="20" cy="6" r="1.5"/></svg>',
  gate:'<svg class="i" viewBox="0 0 24 24"><path d="M3 20V6M21 20V6M3 9h18M3 15h18M8 9v6M13 9v6"/></svg>',
+ flag:'<svg class="i" viewBox="0 0 24 24"><path d="M5 21V4M5 4h13l-3 4.5L18 13H5"/></svg>',
  undo:'<svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
  check:'<svg class="i" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>'};
 const gateOf=id=>GATES.find(g=>g.id===id)||GATES[0];
@@ -265,30 +294,55 @@ function loadAll(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(
 function saveAll(l){try{localStorage.setItem(KEY,JSON.stringify(l));return true}catch(e){return false}}
 const getRep=()=>{try{return localStorage.getItem(REPKEY)||''}catch(e){return''}};
 const setRep=v=>{try{localStorage.setItem(REPKEY,v)}catch(e){}};
-const blankJob=()=>({id:uid(),customer:'',address:'',parcelId:'',parcel:null,rep:getRep(),notes:'',status:'draft',finalizedAt:null,created:new Date().toISOString(),updated:new Date().toISOString(),center:[41.0793,-85.1394],zoom:12,runs:[],gates:[],step:1});
+const blankJob=()=>({id:uid(),customer:'',address:'',parcelId:'',parcel:null,rep:getRep(),notes:'',status:'draft',finalizedAt:null,created:new Date().toISOString(),updated:new Date().toISOString(),center:[41.0793,-85.1394],zoom:12,runs:[],gates:[],pins:[],log:[],step:1});
 let job=blankJob();
 function save(now){job.updated=new Date().toISOString();const c=map.getCenter();job.center=[c.lat,c.lng];job.zoom=map.getZoom();const l=loadAll().filter(j=>j.id!==job.id);if(!(job.address||job.runs.length||job.customer))return;l.unshift(job);if(!saveAll(l)){status('Not saved');return}setPending([...getPending(),job.id]);status('Saving…');clearTimeout(syncT);syncT=setTimeout(sync,now?0:1200)}
 async function sync(){
-  if(!sb||!user||syncing)return;const ids=getPending();if(!ids.length){status('Saved');return}
+  if(!sb||!user||syncing)return;const ids=getPending();if(!ids.length&&!getPhQ().length){status('Saved');return}
   if(!navigator.onLine){status('Saved on tablet · syncs when online');return}
-  syncing=true;const all=loadAll(),done={};
+  syncing=true;const all=loadAll(),done={};let phLeft=0;try{
   for(const id of ids){const j=all.find(x=>x.id===id);if(!j){done[id]='gone';continue}
     const {error}=await sb.from('sketches').upsert({id:j.id,status:j.status,customer:j.customer||null,address:j.address||null,parcel_id:j.parcelId||null,rep:j.rep||null,finalized_at:j.finalizedAt,st_job:j.stJob||null,send_requested_at:j.sendReq||null,pdf_url:j.pdfUrl||null,summary:j.status==='final'?summaryFor(j):null,data:j,updated_at:j.updated});
     if(!error)done[id]=j.updated;else console.warn('sync',error.message)}
+  phLeft=await sendPhotos()}catch(e){console.warn('sync',e);phLeft=getPhQ().length}
   const now=loadAll();
   setPending(getPending().filter(id=>{if(!(id in done))return true;if(done[id]==='gone')return false;const j=now.find(x=>x.id===id);return j&&j.updated!==done[id]}));
   syncing=false;const left=getPending();
-  status(left.length?'Saved on tablet · syncs when online':'Saved');
+  status(left.length||phLeft?'Saved on tablet · syncs when online':'Saved');
   if(left.some(id=>id in done&&done[id]!=='gone'))setTimeout(sync,300);
 }
 addEventListener('online',()=>sync());
+setInterval(()=>{if(getPending().length||getPhQ().length)sync()},45000);
+// ---- photos: kept on the tablet (IndexedDB), then copied to private storage when online
+const PHQ='fpSketchPhotoQ',getPhQ=()=>{try{return JSON.parse(localStorage.getItem(PHQ)||'[]')}catch(e){return[]}},setPhQ=a=>{try{localStorage.setItem(PHQ,JSON.stringify(a))}catch(e){}};
+const PH=(()=>{let d=null;const db=()=>d||(d=new Promise((res,rej)=>{const r=indexedDB.open('fpSketchPhotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>{d=null;rej(r.error)}}));
+  const run=(m,f)=>db().then(b=>new Promise((res,rej)=>{const t=b.transaction('p',m),q=f(t.objectStore('p'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error)}));
+  return{put:(k,v)=>run('readwrite',o=>o.put(v,k)),get:k=>run('readonly',o=>o.get(k)),del:k=>run('readwrite',o=>o.delete(k)),clear:()=>run('readwrite',o=>o.clear())}})();
+const urls={};
+async function addPhoto(blob){const id=uid();await PH.put(id,blob);setPhQ([...getPhQ(),{id,job:job.id}]);return id}
+async function getPhoto(id,jid){let b=null;try{b=await PH.get(id)}catch(e){}
+  if(!b&&sb&&user&&navigator.onLine){const r=await sb.storage.from('sketch-photos').download(jid+'/'+id+'.jpg');if(!r.error&&r.data){b=r.data;PH.put(id,b).catch(()=>{})}}return b||null}
+async function photoUrl(id,jid){if(!urls[id]){const b=await getPhoto(id,jid);if(b)urls[id]=URL.createObjectURL(b)}return urls[id]||''}
+// fills every <img data-ph> under el
+const fillPhotos=(el,jid=job.id)=>Promise.all([...el.querySelectorAll('img[data-ph]')].map(async i=>{const u=await photoUrl(i.dataset.ph,jid);if(u)i.src=u;else i.alt='Photo has not synced to this tablet yet'}));
+const dropPhoto=id=>{if(!id)return;setPhQ(getPhQ().filter(q=>q.id!==id));if(urls[id]){URL.revokeObjectURL(urls[id]);delete urls[id]}PH.del(id).catch(()=>{})};
+async function sendPhotos(){for(const q of getPhQ()){
+    if(getPending().includes(q.job)&&!cloudHas.has(q.job)){const {data}=await sb.from('sketches').select('id').eq('id',q.job).limit(1);if(!data||!data[0]){if(!loadAll().some(j=>j.id===q.job))setPhQ(getPhQ().filter(x=>x.id!==q.id));continue}cloudHas.add(q.job)}
+    const b=await PH.get(q.id);if(!b){setPhQ(getPhQ().filter(x=>x.id!==q.id));continue}
+    const {error}=await sb.storage.from('sketch-photos').upload(q.job+'/'+q.id+'.jpg',b,{contentType:'image/jpeg'});
+    if(!error||/exist|duplicate/i.test(error.message||''))setPhQ(getPhQ().filter(x=>x.id!==q.id));else console.warn('photo',error.message)}
+  return getPhQ().length}
+const cloudHas=new Set();
+// ---- change history: every signature, finalize, reopen and install check is kept, and the database keeps its own copy that can't be edited
+function logEv(kind){const t=totals();job.log=(job.log||[]).concat({id:uid(),at:new Date().toISOString(),who:(user&&user.email)||job.rep||'',kind,ft:Math.round(t.fence),gates:job.gates.length,
+  snap:JSON.parse(JSON.stringify({runs:job.runs,gates:job.gates,pins:job.pins||[],notes:job.notes||'',signature:job.signature||null,yard:job.yard||null,finalizedAt:job.finalizedAt,address:job.address,built:job.built||null}))}).slice(-25)}
 
 // map
 const map=L.map('map',{maxZoom:22,doubleClickZoom:false,zoomControl:false}).setView(job.center,job.zoom);
 if(!('ontouchstart' in window))L.control.zoom({position:'bottomright'}).addTo(map);
 const sat=()=>L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:22,attribution:'Imagery © Esri · Property lines © Indiana GIO'});
 sat().addTo(map);
-const gParcels=L.layerGroup().addTo(map),gSubject=L.layerGroup().addTo(map),gRuns=L.layerGroup().addTo(map),gHandles=L.layerGroup().addTo(map),gMe=L.layerGroup().addTo(map);
+const gParcels=L.layerGroup().addTo(map),gSubject=L.layerGroup().addTo(map),gRuns=L.layerGroup().addTo(map),gHandles=L.layerGroup().addTo(map),gMe=L.layerGroup().addTo(map),gPins=L.layerGroup().addTo(map);
 let mode='idle',drawing=null,selGate=null,hist=[];
 
 const dFt=(a,b)=>map.distance(L.latLng(a),L.latLng(b))*FT;
@@ -319,7 +373,7 @@ function drawFence(group,interactive){
     if(r.pts.length>1){
       L.polyline(r.pts,{color:'#000',weight:10,opacity:.65,interactive:false}).addTo(group);
       L.polyline(r.pts,{color:'#fff',weight:5,interactive:false}).addTo(group);
-      for(let i=1;i<r.pts.length;i++){const tap=interactive&&editing()&&mode!=='gate',m=lbl(mid(r.pts[i-1],r.pts[i]),ft(segLen(r,i)),isMeas(r,i)?'ms':'',nrm(r.pts[i-1],r.pts[i],20),tap).addTo(group);if(tap)m.on('click',e=>{L.DomEvent.stop(e);openMeas(r.id,i)})}
+      for(let i=1;i<r.pts.length;i++){const tap=interactive&&editing()&&mode!=='gate'&&mode!=='flag',m=lbl(mid(r.pts[i-1],r.pts[i]),ft(segLen(r,i)),isMeas(r,i)?'ms':'',nrm(r.pts[i-1],r.pts[i],20),tap).addTo(group);if(tap)m.on('click',e=>{L.DomEvent.stop(e);openMeas(r.id,i)})}
       if(many)lbl(r.pts[0],letter(ri),'rl',[0,-26]).addTo(group);
     }else L.circleMarker(r.pts[0],{radius:7,color:'#000',weight:3,fillColor:'#fff',fillOpacity:1,interactive:false}).addTo(group);
     job.gates.filter(g=>g.runId===r.id).forEach(g=>{const gi=job.gates.indexOf(g),w=gateOf(g.type).w,s=slice(r,g.at-w/2,g.at+w/2),on=interactive&&g.id===selGate;
@@ -327,8 +381,12 @@ function drawFence(group,interactive){
       const si=segAt(r,g.at),o=nrm(r.pts[si-1],r.pts[si],22);lbl(pointAt(r,g.at),'G'+(gi+1)+'  '+gateOf(g.type).name,'glbl'+(on?' on':''),[-o[0],-o[1]]).addTo(group)});
   });
 }
+const PTAGS=['Tree','Slope','Old fence','AC unit','Utility','Tight access','Other'];
+const pins=()=>job.pins||(job.pins=[]);
+function drawPins(group,tap){pins().forEach((p,i)=>{const m=L.marker(p.ll,{interactive:tap,draggable:tap&&editing()&&mode==='flag',zIndexOffset:900,bubblingMouseEvents:false,icon:L.divIcon({className:'',html:'<div class="pinm">'+(i+1)+'</div>',iconSize:[0,0]})}).addTo(group);
+  if(tap){m.on('click',()=>openPin(p.id));m.on('dragend',e=>{const q=e.target.getLatLng();p.ll=[q.lat,q.lng];save()})}})}
 function redraw(){
-  gRuns.clearLayers();drawFence(gRuns,true);gHandles.clearLayers();
+  gRuns.clearLayers();drawFence(gRuns,true);gHandles.clearLayers();gPins.clearLayers();drawPins(gPins,true);
   if(!editing())return;
   job.runs.forEach(r=>r.pts.forEach((p,i)=>{const m=L.marker(p,{draggable:true,icon:L.divIcon({className:'',html:'<div class="vtx"></div>',iconSize:[0,0]})}).addTo(gHandles);
     m.on('dragstart',snap);
@@ -338,7 +396,7 @@ function redraw(){
     m.on('click',()=>{if(mode==='fence')addPoint([r.pts[i][0],r.pts[i][1]])})}));
 }
 function snap(){hist.push(JSON.stringify({runs:job.runs,gates:job.gates}));if(hist.length>80)hist.shift()}
-function changed(){if(job.signature){job.signature=null;toast('Layout changed. The homeowner needs to sign again.',4000)}redraw();save();renderSide()}
+function changed(){if(job.yard)job.yard.stale=true;if(job.signature){logEv('signature cleared: layout changed');job.signature=null;toast('Layout changed. The homeowner needs to sign again.',4000)}redraw();save();renderSide()}
 function addPoint(ll,fromMap){
   snap();let r=job.runs.find(x=>x.id===drawing);
   if(!r){r={id:uid(),pts:[]};job.runs.push(r);drawing=r.id}
@@ -397,12 +455,12 @@ function parcelAt(lat,lng){
 function reverse(lat,lng){return fetch(GEO+'reverseGeocode?'+new URLSearchParams({location:lng+','+lat,f:'json'})).then(r=>r.json()).then(d=>d.address&&d.address.LongLabel?d.address.LongLabel.replace(/, USA$/,''):'').catch(()=>'')}
 async function chooseHouse(lat,lng,known,msg){
   toast('Finding the property…',6000);
-  const f=await parcelAt(lat,lng);
+  const f=await parcelAt(lat,lng);job.hoOffer=null;
   if(f){job.parcel=f.geometry;job.parcelId=f.properties.parcel_id||'';const p=f.properties;
     job.address=known||(p.dlgf_prop_address?title(p.dlgf_prop_address)+', '+title(p.dlgf_prop_address_city||'')+(p.dlgf_prop_address_zip?' '+String(p.dlgf_prop_address_zip).slice(0,5):''):await reverse(lat,lng));
     drawSubject();map.fitBounds(L.geoJSON(f).getBounds(),{padding:[50,50],maxZoom:21});toast(msg||'House selected. Wrong one? Tap the right house.',4000);
   }else{job.parcel=null;job.parcelId='';job.address=known||await reverse(lat,lng);drawSubject();map.setView([lat,lng],20);toast('No property line on file. You can still draw the fence.')}
-  setMode('idle');save();renderSide();
+  setMode('idle');save();renderSide();fitLot();findHomeowner(lat,lng);
 }
 
 // my location: wait for a precise fix instead of trusting the first (often rough or cached) one
@@ -438,9 +496,10 @@ function setMode(m){
   if(job.status!=='final'&&job.step===1&&!job.address)msg='Tap the customer\'s house';
   if(m==='fence'){const r=job.runs.find(x=>x.id===drawing);msg=r&&r.pts.length?'Tap the next corner':'Tap where the fence starts'}
   if(m==='gate')msg='Tap the fence where the gate goes';
+  if(m==='flag')msg='Tap the spot production needs to know about';
   h.textContent=msg;h.style.display=msg?'block':'none';
   map.getContainer().style.cursor=m==='idle'&&!(job.step===1)?'':'crosshair';renderTools();
-  if(m==='fence'||m==='gate'){const r=$('mapwrap').getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)$('mapwrap').scrollIntoView({behavior:'smooth',block:'start'})}
+  if(m==='fence'||m==='gate'||m==='flag'){const r=$('mapwrap').getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)$('mapwrap').scrollIntoView({behavior:'smooth',block:'start'})}
 }
 const refreshHint=()=>setMode(mode);
 map.on('click',e=>{
@@ -448,6 +507,7 @@ map.on('click',e=>{
   if(job.step===1){chooseHouse(ll[0],ll[1]);return}
   if(job.step!==2)return;
   if(mode==='fence'){addPoint(ll,true);refreshHint();return}
+  if(mode==='flag'){const p={id:uid(),ll,tag:'',note:'',photo:null};openPin(p.id,p);return}
   if(mode==='gate'){
     const p=map.latLngToContainerPoint(e.latlng);
     const hit=job.gates.find(g=>{const r=job.runs.find(x=>x.id===g.runId);return r&&map.latLngToContainerPoint(pointAt(r,g.at)).distanceTo(p)<26});
@@ -463,7 +523,7 @@ function renderTools(){
   let h='';const g=job.gates.find(x=>x.id===selGate);
   if(g)h+='<div class="gbar"><b>G'+(job.gates.indexOf(g)+1)+'</b>'+GATES.map(x=>'<button data-gt="'+x.id+'" class="'+(x.id===g.type?'on':'')+'">'+x.name+'</button>').join('')+'<button class="del" data-t="gdel">Delete</button><button class="pri" data-t="gok">OK</button></div>';
   const r=job.runs.find(x=>x.id===drawing);
-  h+='<div class="tbar"><div class="seg"><button data-t="fence" class="'+(mode==='fence'?'on':'')+'">'+IC.line+' Fence</button><button data-t="gate" class="'+(mode==='gate'?'on':'')+'"'+(hasLine()?'':' disabled')+'>'+IC.gate+' Gate</button></div>'
+  h+='<div class="tbar"><div class="seg"><button data-t="fence" class="'+(mode==='fence'?'on':'')+'">'+IC.line+' Fence</button><button data-t="gate" class="'+(mode==='gate'?'on':'')+'"'+(hasLine()?'':' disabled')+'>'+IC.gate+' Gate</button><button data-t="flag" class="'+(mode==='flag'?'on':'')+'">'+IC.flag+' Flag</button></div>'
    +'<button data-t="undo" aria-label="Undo"'+(hist.length?'':' disabled')+'>'+IC.undo+'<span class="tx"> Undo</span></button>'
    +(mode==='fence'&&r&&r.pts.length?'<button class="go" data-t="end">'+IC.check+' End line</button>':'')+'</div>';
   t.innerHTML=h;
@@ -472,6 +532,7 @@ $('tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(b.dataset.gt&&g){snap();g.type=b.dataset.gt;clampGate(g,job.runs.find(r=>r.id===g.runId));changed();return}
   if(a==='fence'){setMode('fence');redraw()}
   else if(a==='gate'){setMode('gate');redraw()}
+  else if(a==='flag'){setMode('flag');redraw()}
   else if(a==='undo'){undo();refreshHint()}
   else if(a==='end'){endLine();changed();refreshHint()}
   else if(a==='gdel'&&g){snap();job.gates=job.gates.filter(x=>x!==g);selGate=null;changed()}
@@ -492,15 +553,17 @@ function renderSide(){
     h+='<h2>Which house?</h2>';
     if(job.address)h+='<div class="house"><div class="ok">'+IC.check+'</div><div class="t"><div class="a">'+esc(job.address)+'</div>'+(job.stJob?'<div class="p"><b>Job #'+esc(job.stJob)+'</b>'+(job.customer?' · '+esc(job.customer):'')+'</div>':'')+'<div class="p">Wrong house? Tap the right one on the map.</div></div></div>';
     else h+=user?'<p class="sub">Pick the appointment, or find the house yourself.</p>'+apptHtml():'<p class="sub">Use your location, search the address, or tap the house on the map.</p>';
+    if(job.hoOffer)h+='<div class="offer"><b>The homeowner already drew this yard</b>'+ft(job.hoOffer.ft||0)+' of fence, '+(job.hoOffer.gates||[]).length+' gate'+((job.hoOffer.gates||[]).length===1?'':'s')+(job.hoOffer.material?' · '+esc(job.hoOffer.material):'')+' · '+esc(day(job.hoOffer.at))+'<button class="go" data-a="house">Start from their drawing</button></div>';
     h+='<div class="big2"><button class="'+(job.address||(user&&appts.length)?'ghost':'pri')+'" data-a="here">'+IC.pin+' Use my location</button></div>';
     h+='<form class="srch" id="srch"><input id="q" placeholder="Search an address" autocomplete="off" enterkeyhint="search"><button type="submit">Go</button></form>';
     h+='<div class="rowb"><button class="go" data-a="next"'+(job.address?'':' disabled')+'>Next: draw the fence</button></div>';
   }
   if(s===2){
-    h+='<h2>Draw the fence</h2><p class="sub"><b>Fence:</b> tap each corner. <b>Gate:</b> tap the fence where it goes. Drag a white dot to move a corner.</p>';
+    h+='<h2>Draw the fence</h2><p class="sub"><b>Fence:</b> tap each corner. <b>Gate:</b> tap the fence where it goes. <b>Flag:</b> tap a problem spot and add a photo. Drag a white dot to move a corner.</p>';
     h+='<div class="stats"><div>Fence<b>'+ft(t.fence)+'</b></div><div>Gates<b>'+job.gates.length+'</b></div></div>';
     const lines=job.runs.filter(r=>r.pts.length>1);
     if(job.gates.length)h+='<h3 class="lh">Gates</h3>'+job.gates.map((g,gi)=>'<div class="li" data-selgate="'+g.id+'"><span class="n">G'+(gi+1)+'</span><span class="d">'+gateOf(g.type).name+' · '+esc(lineName(g.runId))+'</span><span class="chev">Change</span></div>').join('');
+    if(pins().length)h+='<h3 class="lh">Flags</h3>'+pinRows();
     if(lines.length)h+='<h3 class="lh">Fence lines <span>· tap a length to type the measured number</span></h3>'+lines.map(r=>'<div class="li"><span class="n">'+esc(lineName(r.id))+'</span><span class="d">'+r.pts.slice(1).map((p,i)=>'<button class="sec'+(isMeas(r,i+1)?' ms':'')+'" data-meas="'+r.id+'" data-i="'+(i+1)+'">'+ft(segLen(r,i+1))+'</button>').join(' ')+' = <b>'+ft(runLen(r))+'</b></span><button class="del" data-delrun="'+r.id+'">Delete</button></div>').join('');
     if(job.parcel)h+='<label class="tog"><input type="checkbox" id="fSnap"'+(job.snapLine!==false?' checked':'')+'><span>Follow the property line<span class="hintx">Taps near the yellow line snap to it and follow its corners.</span></span></label>';
     h+='<div class="rowb"><button data-a="back1" class="ghost">Back</button><button class="go" data-a="next"'+(hasLine()?'':' disabled')+'>Next: finish</button></div>';
@@ -509,23 +572,32 @@ function renderSide(){
     h+='<h2>'+(fin?'Ready for production':'Review and finish')+'</h2><p class="sub">'+esc(job.address)+'</p>';
     h+='<div class="stats"><div>Fence<b>'+ft(t.fence)+'</b></div><div>Gates<b>'+job.gates.length+'</b></div></div>';
     if(t.gates.length)h+='<p class="sub" style="margin:8px 0 0">'+t.gates.map(x=>x.n+' × '+x.name).join(' · ')+'</p>';
+    if(pins().length)h+='<h3 class="lh">Flags for production</h3>'+pinRows();
+    if(job.yard&&job.yard.stale)h+='<div class="empty">The fence changed after the yard picture was made. Update the picture to put it back on the sheet.</div>';
+    else if(job.yard)h+='<img class="ypic" style="margin-top:12px;max-height:200px;object-fit:cover" alt="Fence drawn on a photo of the yard" data-ph="'+job.yard.pic+'">';
+    if(!fin)h+='<div class="rowb"><button class="ghost" data-a="yard">'+(job.yard?(job.yard.stale?'Update the yard picture':'Change the yard picture'):'Show it in the yard')+'</button>'+(job.yard?'<button class="del" data-a="yarddel" style="flex:0 0 auto">Remove</button>':'')+'</div>';
     h+='<label for="fNotes">Notes for production</label><textarea id="fNotes" rows="3"'+(fin?' disabled placeholder="None">':' placeholder="Fence style and height, old fence to remove, dog in yard…">')+esc(job.notes)+'</textarea>';
     h+=job.signature?'<div class="signed">'+IC.check+' Approved by '+esc(job.signature.name||'homeowner')+' · '+esc(when(job.signature.at))+'</div>':(fin?'':'<div class="rowb"><button class="pri" data-a="sign">Homeowner sign-off</button></div>');
     if(!fin)h+='<div class="rowb"><button data-a="back2" class="ghost">Back</button><button class="go" data-a="final">Finalize</button></div><div class="rowb"><button class="link" data-a="prod">Preview the production sheet</button></div>';
-    else h+='<div class="handoff'+(sendOk()?' ok':'')+'"><b>'+(sendOk()?'Sent to ServiceTitan':'Last step: send it to ServiceTitan')+'</b>'+esc(sendLine())+'</div><div class="rowb"><button class="'+(sendOk()?'ghost':'go')+'" data-a="sendst"'+(sending?' disabled':'')+'>'+(sending?'Sending…':sendOk()?'Send again':'Send to ServiceTitan')+'</button></div><div class="rowb"><button class="ghost" data-a="prod">Production sheet</button><button class="ghost" data-a="copyst">Copy text</button></div><div class="rowb"><button class="link" data-a="reopen">Reopen to make changes</button></div>';
+    else h+='<div class="handoff'+(sendOk()?' ok':'')+'"><b>'+(sendOk()?'Sent to ServiceTitan':'Last step: send it to ServiceTitan')+'</b>'+esc(sendLine())+'</div><div class="rowb"><button class="'+(sendOk()?'ghost':'go')+'" data-a="sendst"'+(sending?' disabled':'')+'>'+(sending?'Sending…':sendOk()?'Send again':'Send to ServiceTitan')+'</button></div><div class="rowb"><button class="ghost" data-a="prod">Production sheet</button><button class="ghost" data-a="copyst">Copy text</button></div><div class="rowb"><button class="'+(job.built&&job.built.done?'ghost':'pri')+'" data-a="inst">'+(job.built&&job.built.done?'Installed '+esc(day(job.built.at))+' · open':'Install day check')+'</button></div><div class="rowb"><button class="link" data-a="reopen">Reopen to make changes</button></div>';
   }
+  if(s===3&&(job.log||[]).length)h+='<div class="rowb"><button class="link" data-a="hist">Change history</button></div>';
   h+='</div>';
-  $('side').innerHTML=h;renderTools();
+  $('side').innerHTML=h;fillPhotos($('side'));renderTools();
 }
 const side=$('side');
 side.addEventListener('submit',e=>{e.preventDefault();const q=$('q').value.trim();if(!q)return;$('q').blur();
   fetch(GEO+'findAddressCandidates?'+new URLSearchParams({SingleLine:q,f:'json',maxLocations:1,location:'-85.14,41.08',countryCode:'USA'})).then(r=>r.json()).then(d=>{const c=d.candidates&&d.candidates[0];if(!c){toast('Address not found');return}chooseHouse(c.location.y,c.location.x,c.address.replace(/, USA$/,''))}).catch(()=>toast('Search failed. Check your signal.'))});
 side.addEventListener('input',e=>{const el=e.target;
   if(el.id==='fCust')job.customer=el.value;else if(el.id==='fNotes')job.notes=el.value;else return;save()});
-function goStep(n){$('toast').style.display='none';job.step=n;selGate=null;if(n===2&&!fin_())setMode('fence');else setMode('idle');redraw();save();renderSide();if(n===2&&hasLine()){const pts=job.runs.flatMap(r=>r.pts);map.fitBounds(L.latLngBounds(pts),{padding:[60,60],maxZoom:21})}}
+// keep the whole lot in view when the panel changes size
+function fitLot(){map.invalidateSize({pan:false});if(job.parcel)map.fitBounds(L.geoJSON(job.parcel).getBounds(),{padding:[36,36],maxZoom:21,animate:false})}
+new ResizeObserver(()=>map.invalidateSize({pan:false})).observe($('mapwrap'));
+function goStep(n){$('toast').style.display='none';job.step=n;selGate=null;if(n===2&&!fin_())setMode('fence');else setMode('idle');redraw();save();renderSide();if(n===2&&!hasLine())fitLot();if(n===2&&hasLine()){map.invalidateSize({pan:false});const pts=job.runs.flatMap(r=>r.pts);map.fitBounds(L.latLngBounds(pts),{padding:[60,60],maxZoom:21})}}
 const fin_=()=>job.status==='final';
 side.addEventListener('click',e=>{
   const st=e.target.closest('[data-go]');if(st){goStep(+st.dataset.go);return}
+  const pn=e.target.closest('[data-pin]');if(pn){openPin(pn.dataset.pin);return}
   const sg=e.target.closest('[data-selgate]');if(sg){selGate=sg.dataset.selgate;if(mode!=='gate')setMode('gate');redraw();renderTools();const r=$('mapwrap').getBoundingClientRect();if(r.top<0)$('mapwrap').scrollIntoView({behavior:'smooth'});return}
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset,a=d.a;
@@ -536,16 +608,21 @@ side.addEventListener('click',e=>{
   else if(a&&a.startsWith('back'))goStep(+a.slice(4));
   else if(a==='copyst')copyST();
   else if(a==='sendst')sendST();
-  else if(a==='final'){job.status='final';job.finalizedAt=new Date().toISOString();selGate=null;setMode('idle');redraw();save(true);renderSide();openProd();toast('Finalized. Now send it to ServiceTitan.')}
-  else if(a==='reopen'){job.status='draft';job.finalizedAt=null;save();goStep(2);toast('Reopened. Finalize again when done.')}
+  else if(a==='final'){job.status='final';job.finalizedAt=new Date().toISOString();logEv('finalized');selGate=null;setMode('idle');redraw();save(true);renderSide();openProd();toast('Finalized. Now send it to ServiceTitan.')}
+  else if(a==='reopen'){logEv('reopened');job.status='draft';job.finalizedAt=null;save(true);goStep(2);toast('Reopened. Finalize again when done.')}
   else if(a==='prod')openProd();
+  else if(a==='yard')openYard();
+  else if(a==='yarddel'){if(d.sure){dropPhoto(job.yard.photo);dropPhoto(job.yard.pic);job.yard=null;save();renderSide()}else{d.sure=1;b.textContent='Tap again'}}
+  else if(a==='inst')openInst();
+  else if(a==='hist')openHist();
+  else if(a==='house')useHomeowner();
   else if(a==='sign'){openProd();setTimeout(()=>{const el=$('signArea');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},250)}
   else if(d.meas){openMeas(d.meas,+d.i)}
   else if(d.delrun){if(d.sure){snap();job.gates=job.gates.filter(g=>g.runId!==d.delrun);job.runs=job.runs.filter(r=>r.id!==d.delrun);if(drawing===d.delrun)drawing=null;changed()}else{d.sure=1;b.textContent='Tap again'}}
 });
 
 // production sheet
-let pmap=null;
+let pmap=null,viewing=false;
 const LINK=id=>'https://fencepanda.github.io/sketch/#s-'+id;
 function summaryFor(j){const k=job;job=j;try{return summaryText()}finally{job=k}}
 function summaryText(){const t=totals(),o=[];
@@ -554,6 +631,8 @@ function summaryText(){const t=totals(),o=[];
   job.runs.filter(r=>r.pts.length>1).forEach(r=>o.push('- '+lineName(r.id)+': '+r.pts.slice(1).map((p,j)=>Math.round(segLen(r,j+1))+(isMeas(r,j+1)?' (measured)':'')).join(' + ')+' = '+Math.round(runLen(r))+' ft'));
   o.push('','GATES: '+(job.gates.length||'None'));
   job.gates.forEach((g,i)=>o.push('- G'+(i+1)+': '+gateOf(g.type).name+', '+lineName(g.runId)+', '+Math.round(gateFt(g))+' ft from the start'));
+  if(pins().length){o.push('','FLAGS: '+pins().length);pins().forEach((p,i)=>o.push('- '+(i+1)+': '+pinText(p)+(p.photo?' (photo in the PDF)':'')))}
+  if(job.built&&job.built.done)o.push('','INSTALLED: '+when(job.built.at)+builtText());
   if(job.notes)o.push('','NOTES: '+job.notes);
   o.push('',job.signature?'HOMEOWNER APPROVED: '+(job.signature.name||'signed')+', '+when(job.signature.at):'HOMEOWNER APPROVAL: not signed');
   o.push('','Sketch: '+LINK(job.id),'Measured from satellite photos. Verify on site before ordering.');
@@ -565,16 +644,19 @@ function openProd(){
   const lines=job.runs.filter(r=>r.pts.length>1);
   let b='<h3>Fence lines</h3><table><tr><th>Line</th><th>Sections</th><th class="r">Total</th></tr>'+lines.map(r=>'<tr><td><b>'+esc(lineName(r.id))+'</b></td><td>'+r.pts.slice(1).map((p,i)=>ft(segLen(r,i+1))+(isMeas(r,i+1)?' <span class="mk">measured</span>':'')).join(' + ')+'</td><td class="r"><b>'+ft(runLen(r))+'</b></td></tr>').join('')+'<tr><td colspan="2"><b>Fence total</b> (gate openings taken out)</td><td class="r"><b>'+ft(t.fence)+'</b></td></tr></table>';
   b+='<h3>Gates</h3><table><tr><th>Gate</th><th>Size</th><th>Location</th></tr>'+(job.gates.map((g,i)=>'<tr><td><b>G'+(i+1)+'</b></td><td>'+gateOf(g.type).name+'</td><td>'+esc(lineName(g.runId))+', centered '+ft(gateFt(g))+' from the start</td></tr>').join('')||'<tr><td colspan="3">No gates</td></tr>')+'</table>';
+  if(pins().length)b+='<h3>Flags</h3><div class="pgrid">'+pins().map((p,i)=>'<figure>'+(p.photo?'<img alt="" data-ph="'+p.photo+'">':'')+'<figcaption><span class="pn">'+(i+1)+'</span><span>'+esc(pinText(p))+'</span></figcaption></figure>').join('')+'</div>';
+  if(job.yard&&!job.yard.stale)b+='<h3>In the yard</h3><img class="ypic" alt="Fence drawn on a photo of the yard" data-ph="'+job.yard.pic+'"><p class="fine">Illustration only. Color, height and exact placement can differ from the finished fence.</p>';
+  if(job.built)b+='<h3>Install check</h3><p>'+(job.built.done?'Installed '+esc(when(job.built.at))+(job.built.by?' by '+esc(job.built.by):''):'Started, not finished')+esc(builtText())+'</p>';
   b+='<h3>Notes</h3><p>'+esc(job.notes||'None')+'</p><p class="fine">Lengths marked "measured" were typed in by the rep. Others come from satellite photos and county property lines, which can be off by a few feet. Find the pins and measure on site before ordering. Fence Panda · (260) 330-7770</p>';
-  $('prodBody').innerHTML=b;renderSign();$('prod').style.display='block';$('prod').scrollTop=0;
+  $('prodBody').innerHTML=b;fillPhotos($('prodBody'));$('prodBar').querySelectorAll('button').forEach(x=>x.style.display=viewing&&x.id!=='prodClose'&&x.id!=='printBtn'?'none':'');$('prodClose').textContent=viewing?'Back to history':'Back to sketch';renderSign();$('prod').style.display='block';$('prod').scrollTop=0;
   if(!pmap){pmap=L.map('prodMap',{zoomControl:false,maxZoom:22});sat().addTo(pmap);pmap.g=L.layerGroup().addTo(pmap)}
   pmap.invalidateSize();pmap.g.clearLayers();
   if(job.parcel)L.geoJSON(job.parcel,{style:{color:'#ffd43b',weight:3,fill:false}}).addTo(pmap.g);
-  drawFence(pmap.g,false);
+  drawFence(pmap.g,false);drawPins(pmap.g,false);
   const pts=job.runs.flatMap(r=>r.pts);if(job.parcel){const bb=L.geoJSON(job.parcel).getBounds();pts.push([bb.getSouth(),bb.getWest()],[bb.getNorth(),bb.getEast()])}
   if(pts.length)pmap.fitBounds(L.latLngBounds(pts),{padding:[30,30],maxZoom:21});else pmap.setView(job.center,job.zoom);
 }
-$('prodClose').onclick=()=>{$('prod').style.display='none';map.invalidateSize()};
+$('prodClose').onclick=()=>{$('prod').style.display='none';viewing=false;map.invalidateSize()};
 $('printBtn').onclick=()=>window.print();
 function copyST(){if(!navigator.clipboard){toast('Copy is not available here');return}navigator.clipboard.writeText(summaryText()).then(()=>toast('Copied. Paste it into the ServiceTitan job.'),()=>toast('Copy was blocked'))}
 $('copyBtn').onclick=copyST;
@@ -594,12 +676,12 @@ function sendLine(){const r=job.sendResult||'';
   if(/^error/.test(r))return 'Could not send ('+r.replace(/^error:\s*/,'')+'). Try again or use Copy text.';
   return job.stJob?'Posts the sketch on job #'+job.stJob+' and attaches the PDF.':'Posts the sketch on the matching ServiceTitan job and attaches the PDF.'}
 function loadJsPDF(){if(window.jspdf)return Promise.resolve(window.jspdf);if(pdfLib)return pdfLib;
-  pdfLib=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';sc.onload=()=>res(window.jspdf);sc.onerror=()=>{pdfLib=null;rej(new Error('could not load the PDF maker'))};document.head.appendChild(sc)});return pdfLib}
+  pdfLib=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='vendor/jspdf.umd.min.js';sc.onload=()=>res(window.jspdf);sc.onerror=()=>{pdfLib=null;rej(new Error('could not load the PDF maker'))};document.head.appendChild(sc)});return pdfLib}
 const loadImg=src=>new Promise(res=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src;setTimeout(()=>res(null),8000)});
 function parcelRings(){const g=job.parcel;if(!g)return[];const polys=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];return polys.map(pl=>pl[0].map(c=>[c[1],c[0]]))}
 // satellite photo + property line + fence, drawn on our own canvas for the PDF
 async function mapImage(W,H){
-  const pts=job.runs.flatMap(r=>r.pts),rings=parcelRings(),all=pts.concat(rings.flat());if(!all.length)return null;
+  const pts=job.runs.flatMap(r=>r.pts).concat(pins().map(p=>p.ll)),rings=parcelRings(),all=pts.concat(rings.flat());if(!all.length)return null;
   const crs=L.CRS.EPSG3857,P=(p,z)=>crs.latLngToPoint(L.latLng(p[0],p[1]),z),pad=60;
   let z=19;for(;z>12;z--){const q=all.map(p=>P(p,z));const bw=Math.max(...q.map(a=>a.x))-Math.min(...q.map(a=>a.x)),bh=Math.max(...q.map(a=>a.y))-Math.min(...q.map(a=>a.y));if(bw<=W-2*pad&&bh<=H-2*pad)break}
   const q=all.map(p=>P(p,z)),x0=Math.min(...q.map(a=>a.x)),x1=Math.max(...q.map(a=>a.x)),y0=Math.min(...q.map(a=>a.y)),y1=Math.max(...q.map(a=>a.y));
@@ -623,7 +705,10 @@ async function mapImage(W,H){
   job.runs.forEach((r,ri)=>{if(r.pts.length<2)return;for(let i=1;i<r.pts.length;i++){const a=T(r.pts[i-1]),b=T(r.pts[i]),o=off(a,b,20);tag(ft(segLen(r,i)),(a[0]+b[0])/2+o[0],(a[1]+b[1])/2+o[1],isMeas(r,i)?'#d3f9d8':'#fff','#111')}
     if(many){const a=T(r.pts[0]);tag(letter(ri),a[0],a[1]-26,'#111','#fff')}});
   job.gates.forEach((g,gi)=>{const r=job.runs.find(v=>v.id===g.runId);if(!r)return;const si=segAt(r,g.at),a=T(r.pts[si-1]),b=T(r.pts[si]),o=off(a,b,22),m=T(pointAt(r,g.at));tag('G'+(gi+1)+' '+gateOf(g.type).name,m[0]-o[0],m[1]-o[1],'#ff922b','#111')});
+  pins().forEach((p,i)=>{const [u,v]=T(p.ll);x.beginPath();x.arc(u,v,14,0,7);x.fillStyle='#c92a2a';x.fill();x.lineWidth=2.5;x.strokeStyle='#fff';x.stroke();x.fillStyle='#fff';x.font='bold 16px Helvetica, Arial, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(i+1),u,v+1)});
   return c.toDataURL('image/jpeg',0.85)}
+const dataUrl=b=>new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=j;f.readAsDataURL(b)});
+async function pdfPhoto(id){const b=await getPhoto(id,job.id);if(!b)return null;const src=await dataUrl(b),im=await loadImg(src);return im?{src,w:im.naturalWidth,h:im.naturalHeight}:null}
 async function buildPdf(){
   const {jsPDF}=await loadJsPDF(),d=new jsPDF({unit:'pt',format:'letter'}),t=totals(),W=612,M=40;let y=M;
   const need=h=>{if(y+h>754){d.addPage();y=M}};
@@ -639,14 +724,19 @@ async function buildPdf(){
   d.setFont('helvetica','bold');d.setFontSize(16);d.text(job.gates.length+' gate'+(job.gates.length===1?'':'s'),W-M,fy+56,{align:'right'});
   y+=8;const iw=W-2*M,ih=iw*0.54,img=await mapImage(1200,Math.round(1200*0.54));
   if(img){d.addImage(img,'JPEG',M,y,iw,ih);d.setLineWidth(1);d.rect(M,y,iw,ih);y+=ih+12}
-  d.setFont('helvetica','normal');d.setFontSize(8.5);d.setTextColor(90);d.text('Yellow: county property line (approximate). Orange: gates. Green lengths were measured on site; white ones come from the satellite photo.',M,y);d.setTextColor(0);y+=6;
+  d.setFont('helvetica','normal');d.setFontSize(8.5);d.setTextColor(90);d.text('Yellow: county property line (approximate). Orange: gates. Red: flags. Green lengths: measured on site. White: from satellite.',M,y);d.setTextColor(0);y+=6;
   head('Fence lines');
   job.runs.filter(r=>r.pts.length>1).forEach(r=>para(lineName(r.id)+':  '+r.pts.slice(1).map((p,i)=>ft(segLen(r,i+1))+(isMeas(r,i+1)?' (measured)':'')).join(' + ')+'  =  '+ft(runLen(r))));
   d.setFont('helvetica','bold');para('Total fence: '+ft(t.fence)+' (gate openings taken out)');d.setFont('helvetica','normal');
   head('Gates');if(!job.gates.length)para('No gates');job.gates.forEach((g,i)=>para('G'+(i+1)+':  '+gateOf(g.type).name+',  '+lineName(g.runId)+', centered '+ft(gateFt(g))+' from the start'));
+  if(pins().length){head('Flags');pins().forEach((p,i)=>para((i+1)+':  '+pinText(p)+(p.photo?'  (photo below)':'')))}
   head('Notes');para(job.notes||'None');
   if(job.signature){need(128);head('Homeowner approval');para('Approved by the homeowner. Final measurements are verified on site before install.');
     try{d.addImage(job.signature.img,'JPEG',M,y,200,60)}catch(e){}y+=68;para((job.signature.name||'Homeowner')+'  ·  '+when(job.signature.at))}
+  // photos: two per row, numbered like the map
+  const shots=[];for(let i=0;i<pins().length;i++){const p=pins()[i];if(p.photo){const im=await pdfPhoto(p.photo);if(im)shots.push({im,t:(i+1)+':  '+pinText(p)});else para('Flag '+(i+1)+': the photo has not synced yet. Open the sketch to see it.')}}
+  if(shots.length){need(330);head('Flag photos');const cw=(W-2*M-16)/2,bh=230;shots.forEach((q,i)=>{const cx=M+(i%2)*(cw+16);if(i%2===0)need(bh+48);const k=Math.min(cw/q.im.w,bh/q.im.h),w=q.im.w*k,h=q.im.h*k;d.addImage(q.im.src,'JPEG',cx,y,w,h);d.setFont('helvetica','bold');d.splitTextToSize(q.t,cw).slice(0,2).forEach((l,n)=>d.text(l,cx,y+h+14+n*13));d.setFont('helvetica','normal');if(i%2===1||i===shots.length-1)y+=bh+48})}
+  if(job.yard&&!job.yard.stale){const im=await pdfPhoto(job.yard.pic);if(im){const k=Math.min((W-2*M)/im.w,420/im.h);need(im.h*k+60);head('In the yard (illustration only)');d.addImage(im.src,'JPEG',M,y,im.w*k,im.h*k);y+=im.h*k+14}}
   const pages=d.getNumberOfPages();for(let i=1;i<=pages;i++){d.setPage(i);d.setFontSize(8);d.setTextColor(110);d.text('Measured from satellite photos and county property lines, which can be off by a few feet. Find the pins and measure on site before ordering.',M,770);d.text('Fence Panda  ·  (260) 330-7770  ·  page '+i+' of '+pages,W-M,782,{align:'right'});d.setTextColor(0)}
   return d.output('blob')}
 async function sendST(){
@@ -668,6 +758,7 @@ async function sendST(){
 $('sendBtn').onclick=()=>{if(job.status!=='final'){toast('Finalize the sketch first');return}sendST()};
 
 // ---- ServiceTitan appointments (Zapier copies today's and tomorrow's into Supabase when asked)
+const AKEY='fpSketchAppts';
 let appts=[],apptsAt=null,apptBusy=false,isAdm=false;
 const dayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 const apptWhen=a=>{const d=new Date(a.starts_at),t=new Date(),tm=new Date(t.getTime()+86400000);
@@ -682,11 +773,12 @@ function apptHtml(){
   else if(!list.length)h+='<div class="empty">'+(apptBusy?'Getting appointments from ServiceTitan…':isAdm?'No appointments today or tomorrow.':'No appointments assigned to you today or tomorrow.')+'</div>';
   h+=list.map(a=>'<button class="appt" data-appt="'+a.id+'"><span class="tm">'+apptWhen(a)+'</span><span class="nm">'+esc(a.customer_name||'Customer')+'</span><span class="ad">'+esc(a.address||'No address on the job')+'</span><span class="jt">'+esc(a.job_type||'Job')+' · #'+esc(a.job_id)+(isAdm?' · '+esc(a.techs||'No rep assigned'):'')+'</span></button>').join('');
   return h+'<div class="or">or find the house</div></div>'}
-async function loadAppts(){if(!sb||!user)return;
-  try{const r=await sb.rpc('is_admin');isAdm=!r.error&&r.data===true}catch(e){isAdm=false}
+const ADMK='fpSketchAdm',cachedAppts=()=>{try{isAdm=localStorage.getItem(ADMK)==='1';appts=JSON.parse(localStorage.getItem(AKEY)||'[]').filter(a=>new Date(a.starts_at)>=dayStart())}catch(e){}if(job.step===1&&!job.address&&job.status!=='final')renderSide()};
+async function loadAppts(){if(!sb||!user)return;if(!navigator.onLine){cachedAppts();return}
+  try{const r=await sb.rpc('is_admin');if(!r.error){isAdm=r.data===true;localStorage.setItem(ADMK,isAdm?'1':'')}}catch(e){}
   const from=dayStart(),to=new Date(from.getTime()+2*86400000);
   const {data,error}=await sb.from('st_appointments').select('id,job_id,starts_at,status,customer_name,address,lat,lng,techs,job_type').gte('starts_at',from.toISOString()).lt('starts_at',to.toISOString()).order('starts_at',{ascending:true});
-  if(!error)appts=(data||[]).filter(a=>!/cancel/i.test(a.status||''));
+  if(!error){appts=(data||[]).filter(a=>!/cancel/i.test(a.status||''));try{localStorage.setItem(AKEY,JSON.stringify(appts))}catch(e){}}
   try{const r=await sb.rpc('appointments_synced_at');if(!r.error)apptsAt=r.data}catch(e){}
   if(job.step===1&&!job.address&&job.status!=='final')renderSide()}
 async function refreshAppts(){if(!sb||!user||apptBusy||!navigator.onLine)return;apptBusy=true;if(job.step===1&&!job.address)renderSide();
@@ -696,7 +788,7 @@ async function refreshAppts(){if(!sb||!user||apptBusy||!navigator.onLine)return;
 async function pickAppt(id){const a=appts.find(x=>x.id===id);if(!a)return;
   // reuse a sketch already started for this ServiceTitan job
   const local=loadAll().find(j=>String(j.stJob||'')===String(a.job_id));if(local&&local.id!==job.id){openJob(local);toast('Opened the sketch already started for this job');return}
-  if(sb&&user){const {data}=await sb.from('sketches').select('id').eq('st_job',String(a.job_id)).limit(1);
+  if(sb&&user){const {data}=navigator.onLine?await sb.from('sketches').select('id').eq('st_job',String(a.job_id)).limit(1):{};
     if(data&&data[0]&&data[0].id!==job.id){const {data:full}=await sb.from('sketches').select('data').eq('id',data[0].id).single();if(full&&full.data){saveAll([full.data,...loadAll().filter(x=>x.id!==full.data.id)]);openJob(full.data);toast('Opened the sketch already started for this job');return}}}
   job.customer=a.customer_name||'';job.stJob=String(a.job_id);job.stAppt=a.id;
   if(a.lat&&a.lng){chooseHouse(a.lat,a.lng,a.address,'Check the yellow outline. Wrong house? Tap the right one.');return}
@@ -734,9 +826,9 @@ function setupPad(){const c=$('sgPad');if(!c)return;const w=c.clientWidth||600,h
   c.onpointerup=c.onpointercancel=()=>{down=false}}
 $('signArea').addEventListener('click',e=>{const id=e.target.id;
   if(id==='sgClear'){renderSign()}
-  else if(id==='sgRedo'){job.signature=null;save();renderSign();renderSide()}
+  else if(id==='sgRedo'){logEv('signature cleared: signing again');job.signature=null;save(true);renderSign();renderSide()}
   else if(id==='sgSave'){if(!padInk){toast('Have the homeowner sign first');return}
-    job.signature={img:$('sgPad').toDataURL('image/jpeg',0.8),name:$('sgName').value.trim(),at:new Date().toISOString()};save(true);renderSign();renderSide();toast('Signed. You can finalize now.')}});
+    job.signature={img:$('sgPad').toDataURL('image/jpeg',0.8),name:$('sgName').value.trim(),at:new Date().toISOString()};logEv('signed by '+(job.signature.name||'homeowner'));save(true);renderSign();renderSide();toast('Signed. You can finalize now.')}});
 
 
 // jobs
@@ -757,10 +849,10 @@ async function openJobs(){$('jobs').style.display='block';renderJobs();
   if(sb&&user&&navigator.onLine){const {data,error}=await sb.from('sketches').select('id,status,customer,address,rep,updated_at').order('updated_at',{ascending:false}).limit(300);if(!error){cloud=data||[];renderJobs()}else toast('Could not load sketches from the cloud')}}
 $('filt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){jf=b.dataset.f;renderJobs()}});
 $('who').addEventListener('click',async e=>{if(e.target.id!=='signOut')return;
-  if(getPending().length){await sync();if(getPending().length){toast('Some sketches have not synced yet. Get online first.',4000);return}}
-  await sb.auth.signOut();try{localStorage.removeItem(KEY);localStorage.removeItem(PKEY)}catch(x){}location.reload()});
+  if(getPending().length||getPhQ().length){await sync();if(getPending().length||getPhQ().length){toast('Some sketches have not synced yet. Get online first.',4000);return}}
+  await sb.auth.signOut();try{localStorage.removeItem(KEY);localStorage.removeItem(PKEY);localStorage.removeItem(AKEY);localStorage.removeItem(ADMK);localStorage.removeItem(PHQ);localStorage.removeItem(REPKEY);await PH.clear()}catch(x){}location.reload()});
 $('jobList').addEventListener('click',e=>{const del=e.target.closest('[data-deljob]');
-  if(del){e.stopPropagation();const id=del.dataset.deljob;if(del.dataset.sure){saveAll(loadAll().filter(j=>j.id!==id));setPending(getPending().filter(x=>x!==id));cloud=cloud.filter(r=>r.id!==id);if(sb&&user)sb.from('sketches').delete().eq('id',id).then(({error})=>{if(error)toast('Deleted here, but not from the cloud')});if(job.id===id)loadJob(blankJob());renderJobs()}else{del.dataset.sure=1;del.textContent='Tap again'}return}
+  if(del){e.stopPropagation();const id=del.dataset.deljob;if(del.dataset.sure){const dj=loadAll().find(j=>j.id===id),ph=dj?[...(dj.pins||[]).map(p=>p.photo),...(dj.yard?[dj.yard.photo,dj.yard.pic]:[])].filter(Boolean):[];ph.forEach(dropPhoto);saveAll(loadAll().filter(j=>j.id!==id));setPending(getPending().filter(x=>x!==id));cloud=cloud.filter(r=>r.id!==id);if(sb&&user)(ph.length?sb.storage.from('sketch-photos').remove(ph.map(x=>id+'/'+x+'.jpg')).catch(()=>{}):Promise.resolve()).then(()=>sb.from('sketches').delete().eq('id',id)).then(({error})=>{if(error)toast('Deleted here, but not from the cloud')});if(job.id===id)loadJob(blankJob());renderJobs()}else{del.dataset.sure=1;del.textContent='Tap again'}return}
   const c=e.target.closest('[data-open]');if(!c)return;const id=c.dataset.open;
   const loc=loadAll().find(x=>x.id===id),cr=cloud.find(r=>r.id===id);
   if(loc&&(!cr||new Date(loc.updated)>=new Date(cr.updated_at))){openJob(loc);return}
@@ -788,11 +880,66 @@ $('authBody').addEventListener('click',async e=>{
 function openFromLink(){const m=location.hash.match(/^#s-([a-z0-9]+)$/);if(!m||!sb)return;const id=m[1];history.replaceState(null,'',location.pathname);const loc=loadAll().find(x=>x.id===id);if(loc){openJob(loc);return}sb.from('sketches').select('data').eq('id',id).single().then(({data,error})=>{if(error||!data){toast('Could not open that sketch');return}const j=data.data;saveAll([j,...loadAll().filter(x=>x.id!==j.id)]);openJob(j)})}
 function signedIn(u){user=u;$('auth').style.display='none';setTimeout(openFromLink,0);
   if(!getRep()){const n=(u.user_metadata&&u.user_metadata.full_name)||title(String(u.email||'').split('@')[0].replace(/[._-]+/g,' '));setRep(n);if(!job.rep){job.rep=n;renderSide()}}
-  sync();loadAppts().then(()=>refreshAppts())}
+  cachedAppts();sync();loadAppts().then(()=>refreshAppts())}
+// ---- flags (problem spots with a photo)
+const pinText=p=>[p.tag,p.note].filter(Boolean).join(': ')||'See photo';
+const pinRows=()=>pins().map((p,i)=>'<div class="li" data-pin="'+p.id+'"><span class="pn">'+(i+1)+'</span><span class="d" style="line-height:1.3">'+esc(pinText(p))+'</span>'+(p.photo?'<img class="pth" alt="" data-ph="'+p.photo+'">':'<span class="chev">Open</span>')+'</div>').join('');
+let pinD=null;
+function openPin(id,fresh){const src=fresh||pins().find(p=>p.id===id);if(!src)return;pinD={...src,isNew:!!fresh,was:src.photo};renderPin();$('pinM').style.display='flex'}
+function renderPin(){const p=pinD,fin=job.status==='final',n=p.isNew?pins().length+1:pins().findIndex(x=>x.id===p.id)+1;
+  $('mBox').innerHTML='<h3>Flag '+n+'</h3>'+(fin?'<p class="sub">'+esc(pinText(p))+'</p>':'<p class="sub">What should production know?</p><div class="chips">'+PTAGS.map(t=>'<button data-tag="'+t+'" class="'+(p.tag===t?'on':'')+'">'+t+'</button>').join('')+'</div><label for="pinN">Note</label><input id="pinN" maxlength="160" autocomplete="off" placeholder="Optional" value="'+esc(p.note)+'">')+
+   (p.photo?'<img class="pbig" alt="Photo of this spot" data-ph="'+p.photo+'">':'')+
+   (fin?'<div class="rowb"><button class="pri" data-p="x">Close</button></div>':'<div class="rowb"><button data-p="ph">'+(p.photo?'Change photo':'Add a photo')+'</button></div><div class="rowb">'+(p.isNew?'<button class="ghost" data-p="x">Cancel</button>':'<button class="del" data-p="del">Delete</button>')+'<button class="go" data-p="ok"'+(p.tag||p.note||p.photo?'':' disabled')+'>Save</button></div>');fillPhotos($('mBox'))}
+const closePin=()=>{$('pinM').style.display='none';pinD=null};
+$('mBox').addEventListener('input',e=>{if(e.target.id==='pinN'){pinD.note=e.target.value;const k=$('mBox').querySelector('[data-p=ok]');k.disabled=!(pinD.tag||pinD.note.trim()||pinD.photo)}});
+$('mBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.p;
+  if(b.dataset.tag){pinD.tag=pinD.tag===b.dataset.tag?'':b.dataset.tag;renderPin();return}
+  if(a==='ph')$('pinF').click();
+  if(a==='x'){if(pinD.photo&&pinD.photo!==pinD.was)dropPhoto(pinD.photo);closePin()}
+  if(a==='del'){dropPhoto(pinD.was);if(pinD.photo!==pinD.was)dropPhoto(pinD.photo);job.pins=pins().filter(p=>p.id!==pinD.id);closePin();redraw();save();renderSide()}
+  if(a==='ok'){const p={id:pinD.id,ll:pinD.ll,tag:pinD.tag,note:pinD.note.trim(),photo:pinD.photo};if(pinD.was&&pinD.was!==pinD.photo)dropPhoto(pinD.was);
+    if(pinD.isNew)pins().push(p);else job.pins=pins().map(x=>x.id===p.id?p:x);closePin();redraw();save();renderSide()}});
+$('pinF').onchange=async()=>{const f=$('pinF').files[0];$('pinF').value='';if(!f||!pinD)return;const me=pinD;
+  try{const id=await addPhoto(await YardView.shrink(f,1400,.78));if(pinD!==me){dropPhoto(id);return}if(me.photo&&me.photo!==me.was)dropPhoto(me.photo);me.photo=id;renderPin()}catch(e){toast('That photo could not be saved. Try again.',4000)}};
+// ---- picture of the fence in the yard
+async function openYard(){const y=job.yard,b=y?await getPhoto(y.photo,job.id):null;if(y&&!b){toast('That photo is not on this tablet yet. Get online and try again.',4000);return}
+  YardView.open({photo:b,state:y&&y.state,plan:YardView.planFrom(job.runs,job.gates,t=>gateOf(t).w),saveText:'Save to sketch',onSave:async(state,photo,pic)=>{const o=job.yard,ph=await addPhoto(photo),pc=await addPhoto(pic);job.yard={photo:ph,pic:pc,state};if(o){dropPhoto(o.photo);dropPhoto(o.pic)}save(true);renderSide()}})}
+// ---- the homeowner's own drawing from fencepanda.com, matched by property
+async function findHomeowner(lat,lng){if(!sb||!user||!navigator.onLine||job.runs.length)return;const me=job;
+  try{const {data,error}=await sb.rpc('find_homeowner_sketch',{p_parcel:me.parcelId||null,p_lat:lat,p_lng:lng});if(!error&&data&&data.runs&&job===me&&!me.runs.length){me.hoOffer=data;if(me.step===1)renderSide()}}catch(e){}}
+function useHomeowner(){const h=job.hoOffer;if(!h)return;const ids={};job.runs=h.runs.map(r=>{const id=uid();ids[r.id]=id;return{id,pts:r.pts}});job.gates=(h.gates||[]).filter(g=>ids[g.runId]).map(g=>({id:uid(),runId:ids[g.runId],type:gateOf(g.type).id,at:g.at}));
+  if(h.material&&!job.notes)job.notes='Homeowner picked online: '+h.material+(h.height?', '+h.height+' ft':'');job.hoOffer=null;goStep(2);endLine();toast('This is what the homeowner drew. Check it with them.',4000)}
+// ---- install day: check the finished fence against the plan
+const instRows=()=>[...job.runs.filter(r=>r.pts.length>1).map(r=>({id:r.id,name:lineName(r.id),plan:Math.round(runLen(r)),line:1})),...job.gates.map((g,i)=>({id:g.id,name:'G'+(i+1)+' · '+gateOf(g.type).name,plan:null}))];
+const builtText=()=>{const b=job.built;if(!b)return'';const c=instRows().filter(r=>(b.items[r.id]||{}).ok===false).map(r=>{const i=b.items[r.id];return r.name+(r.line&&i.ft?' planned '+r.plan+' ft, built '+i.ft+' ft':' changed')+(i.note?' ('+i.note+')':'')});return c.length?'. Changed: '+c.join('; '):b.done?'. Built as drawn.':''};
+function openInst(){if(job.status!=='final')return;job.built=job.built||{items:{},by:'',done:false};$('toast').style.display='none';renderInst();$('inst').style.display='block'}
+function renderInst(){const b=job.built,rows=instRows(),left=rows.filter(r=>!b.items[r.id]).length,dis=b.done?' disabled':'';
+  $('instB').innerHTML='<div class="bar"><button data-n="x">Back to sketch</button></div><h2>Install day check</h2><p class="sub">'+esc(job.address)+'</p>'+(b.done?'<div class="locked">Installed '+esc(when(b.at))+(b.by?' by '+esc(b.by):'')+'</div>':'')+
+   (pins().length?'<h3 class="lh">Watch for</h3>'+pinRows():'')+'<h3 class="lh">Was it built like the drawing?</h3>'+rows.map(r=>{const i=b.items[r.id]||{};return'<div class="ir"><div class="top"><span class="n">'+esc(r.name)+(r.line?' · '+r.plan+"'":'')+'</span><button data-ok="'+r.id+'" class="'+(i.ok===true?'on':'')+'"'+dis+'>As drawn</button><button data-ch="'+r.id+'" class="chg '+(i.ok===false?'on':'')+'"'+dis+'>Changed</button></div>'+(i.ok===false?'<div class="more">'+(r.line?'<div><label>Feet built</label><input inputmode="decimal" data-ft="'+r.id+'" value="'+esc(i.ft||'')+'"'+dis+'></div>':'')+'<div'+(r.line?'':' style="grid-column:1/-1"')+'><label>What changed</label><input maxlength="160" data-nt="'+r.id+'" value="'+esc(i.note||'')+'"'+dis+'></div></div>':'')+'</div>'}).join('')+
+   (b.done?'<div class="rowb"><button class="link" data-n="undo">Open it back up</button></div>':'<label for="iBy">Crew or person who checked it</label><input id="iBy" maxlength="60" value="'+esc(b.by)+'"><div class="rowb"><button class="go" data-n="done"'+(left?' disabled':'')+'>'+(left?left+' left to check':'Mark installed')+'</button></div>');fillPhotos($('instB'))}
+$('instB').addEventListener('input',e=>{const b=job.built,d=e.target.dataset;if(e.target.id==='iBy')b.by=e.target.value;else if(d.ft)b.items[d.ft].ft=parseFloat(e.target.value.replace(/[^0-9.]/g,''))||'';else if(d.nt)b.items[d.nt].note=e.target.value;save()});
+$('instB').addEventListener('click',e=>{const pn=e.target.closest('[data-pin]');if(pn){openPin(pn.dataset.pin);return}const k=e.target.closest('button');if(!k||k.disabled)return;const d=k.dataset,b=job.built;
+  if(d.n==='x'){$('inst').style.display='none';renderSide();return}
+  if(d.ok)b.items[d.ok]={ok:true};if(d.ch&&(b.items[d.ch]||{}).ok!==false)b.items[d.ch]={ok:false,ft:'',note:''};
+  if(d.n==='done'){b.done=true;b.at=new Date().toISOString();logEv('install checked')}
+  if(d.n==='undo'){logEv('install check reopened');b.done=false}
+  save(!!d.n);renderInst()});
+// ---- change history
+let histL=[];
+async function openHist(){const id=job.id;histL=(job.log||[]).slice();renderHist();$('histv').style.display='block';
+  if(sb&&user&&navigator.onLine){const {data,error}=await sb.from('sketch_history').select('entry').eq('sketch_id',id).order('at',{ascending:false}).limit(100);if(!error&&job.id===id){const m=new Map(histL.map(x=>[x.id,x]));data.forEach(r=>m.set(r.entry.id,r.entry));histL=[...m.values()];renderHist()}}}
+function renderHist(){histL.sort((a,b)=>new Date(b.at)-new Date(a.at));$('histB').innerHTML='<div class="bar"><button data-h="x">Back to sketch</button></div><h2>Change history</h2><p class="sub">'+esc(job.address)+'. Every signed and finalized version is kept.</p>'+histL.map(v=>'<div class="ver"><div class="t"><b>'+esc(v.kind.charAt(0).toUpperCase()+v.kind.slice(1))+'</b><div class="by">'+esc(when(v.at))+' · '+esc(v.who)+' · '+ft(v.ft)+', '+v.gates+' gate'+(v.gates===1?'':'s')+'</div></div><button data-v="'+v.id+'">View</button></div>').join('')}
+$('histB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.h){$('histv').style.display='none';return}
+  const v=histL.find(x=>x.id===b.dataset.v);if(!v)return;const cur=job;viewing=true;try{job={...cur,...v.snap,status:'final',finalizedAt:v.snap.finalizedAt||v.at};openProd()}finally{job=cur}
+  document.querySelector('#prodHead .stamp').innerHTML='OLDER VERSION<br>'+esc(when(v.at))});
+if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker&&navigator.serviceWorker.register('sw.js').catch(()=>{});
 renderSide();
 (async()=>{
   if(!sb){toast('Cloud sync could not load. Sketches save on this tablet.',5000);return}
-  const {data}=await sb.auth.getSession();const u=data&&data.session&&data.session.user;
+  // weak signal can leave the login check hanging, so don't wait on it for more than 6 seconds
+  const stored=()=>{try{const k=JSON.parse(localStorage.getItem('sb-xzkcfxxloyzxpvwepxai-auth-token')||'null');return k&&k.user||null}catch(e){return null}};
+  const got=navigator.onLine?await Promise.race([sb.auth.getSession().catch(()=>({slow:true})),sleep(6000).then(()=>({slow:true}))]):{slow:true};
+  let u=got.slow?stored():got.data&&got.data.session&&got.data.session.user;
   if(u&&authFlow){authView('setpw');user=u;return}
   if(u){signedIn(u);return}
   authView('login');
