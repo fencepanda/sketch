@@ -68,7 +68,7 @@ function render(x,W,H,o){
     const panel=(d0,d1,gate)=>{const l=d1-d0,sd=gi*977+Math.round(d0*13),lo=gate?.2:.08;items.push({z:dist((d0+d1)/2),fn(){
       const front=!o.rails;
       if(s.kind==='board'){const m=Math.max(1,Math.round(l/.458)),rails=n=>[.75,h/2,h-.75].forEach(v=>box(d0,d1,v-.15,v+.15,n,n+.125,.82));
-        if(front)rails(-.18);
+        if(front)rails(-.125);
         poly([at(d0,lo,0),at(d1,lo,0),at(d1,h,0),at(d0,h,0)],col(lit*.55));
         for(let i=0;i<m;i++){const p=d0+l*i/m,q=d0+l*(i+1)/m-.02,t=.9+.2*rnd(i+sd),c=s.c.map((v,z)=>v*(1+(rnd(i*3+z+sd)-.5)*.05));poly([at(p,lo,.05),at(q,lo,.05),at(q,h,.05),at(p,h,.05)],col(lit*t,1,c));
           const wpx=.45*k.f/Math.max(1,dist((p+q)/2));if(wpx>9)for(let z=0;z<3;z++){const e=p+(q-p)*(.15+.7*rnd(i*7+z+sd));seg3(at(e,lo,.055),at(e+.03*(rnd(i+z)-.5),h,.055),.012,col(lit*t*.78,.5))}}
