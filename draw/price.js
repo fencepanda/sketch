@@ -8,7 +8,10 @@ let info=null;
 const read=b=>{const o={};try{if(typeof b==='string'){try{return JSON.parse(b)}catch(e){b=new URLSearchParams(b)}}if(b&&b.forEach)b.forEach((v,k)=>o[k]=v)}catch(e){}return o};
 const tag=b=>{try{if(typeof b==='string'){if(/^\s*\{/.test(b)){const o=JSON.parse(b);o.lead=lead;return JSON.stringify(o)}const u=new URLSearchParams(b);u.set('lead',lead);return u.toString()}if(b instanceof FormData||b instanceof URLSearchParams)b.set('lead',lead)}catch(e){}return b};
 const hook=u=>/hooks\.zapier\.com/.test(String(u&&u.url||u));
-const F=window.fetch;window.fetch=function(u,o){if(!hook(u)||!o||!o.body)return F.apply(this,arguments);info=read(o.body);if(TEST)return Promise.resolve(new Response('{"status":"success"}',{status:200}));return F.call(this,u,Object.assign({},o,{body:tag(o.body)}))};
+const F=window.fetch;window.fetch=function(u,o){
+  // draft only: no real text codes, any code works
+  if(TEST&&/\/fp\/v1\//.test(String(u&&u.url||u)))return Promise.resolve(new Response('{"ok":true,"success":true,"sent":true,"valid":true,"verified":true,"approved":true,"status":"approved"}',{status:200,headers:{'Content-Type':'application/json'}}));
+  if(!hook(u)||!o||!o.body)return F.apply(this,arguments);info=read(o.body);if(TEST)return Promise.resolve(new Response('{"status":"success"}',{status:200}));return F.call(this,u,Object.assign({},o,{body:tag(o.body)}))};
 const B=navigator.sendBeacon&&navigator.sendBeacon.bind(navigator);if(B)navigator.sendBeacon=(u,b)=>{if(!hook(u))return B(u,b);if(b instanceof Blob){b.text().then(t=>{info=read(t)});return TEST?true:B(u,b)}info=read(b);return TEST?true:B(u,tag(b))};
 if(TEST){let q=window.fbq;const quiet=()=>{};try{Object.defineProperty(window,'fbq',{configurable:true,get:()=>quiet,set:v=>{q=v}})}catch(e){window.fbq=quiet}}
 // their answer on the price form -> the matching fence in the drawing
@@ -41,6 +44,7 @@ function panel(){const app=document.getElementById('fp-app');if(!app||!info)retu
   const k=done?'d':'n';if(p.dataset.k===k)return;p.dataset.k=k;p.className=done?'done':'';
   p.innerHTML=done?'<h3>Your drawing is saved.</h3><p>'+(done.ft?done.ft+' ft of fence. ':'')+'We added it to your estimate.</p><button type="button" class="btn alt">Look at it again</button>':'<h3>Now see it in your yard</h3><p>Type your address, tap your back yard, and see your fence in 3D. It takes about a minute.</p><button type="button" class="btn">See it in my yard</button>';
   p.querySelector('.btn').onclick=open}
-const go=()=>{const app=document.getElementById('fp-app');if(app)new MutationObserver(panel).observe(app,{childList:true,subtree:true})};
+const go=()=>{const app=document.getElementById('fp-app');if(!app)return;new MutationObserver(panel).observe(app,{childList:true,subtree:true});
+  if(TEST){const b=document.createElement('div');b.style.cssText='background:#EAA222;color:#17121D;font:600 15px/1.35 Inter,system-ui,sans-serif;padding:10px 14px;text-align:center';b.textContent='DRAFT. Nothing is sent. When it asks for a code, type 123456.';document.getElementById('fp-calc').prepend(b)}};
 document.readyState==='loading'?addEventListener('DOMContentLoaded',go):go();
 })();
