@@ -147,11 +147,20 @@ function backyard(T){const k=364812.7,kx=k*Math.cos(T[0]*Math.PI/180),xy=p=>[(p[
   const ray=(o,v,max,def)=>{let t=1e9;if(inside)Rg.forEach((p,i)=>{const q=Rg[(i+1)%Rg.length],e=[q[0]-p[0],q[1]-p[1]],D=v[0]*e[1]-v[1]*e[0];if(Math.abs(D)<1e-9)return;const a=((p[0]-o[0])*e[1]-(p[1]-o[1])*e[0])/D,s=((p[0]-o[0])*v[1]-(p[1]-o[1])*v[0])/D;if(a>0&&s>=0&&s<=1)t=Math.min(t,a)});return t<max?t:def};
   const P=(o,v,t)=>[o[0]+v[0]*t,o[1]+v[1]*t],neg=v=>[-v[0],-v[1]];
   let dn=30;if(hs){const y=-(hs[0]*u[0]+hs[1]*u[1]),x=Math.abs(hs[0]*r[0]+hs[1]*r[1]);if(y>28&&y<85&&x<60)dn=y-14}dn=Math.min(dn,ray([0,0],neg(u),dn,dn));
-  const f0=P([0,0],neg(u),dn),bk=ray([0,0],u,110,45);
-  // each corner is found on its own, so angled lots still follow their lines
-  const L1=ray(f0,neg(r),105,42),R1=ray(f0,r,105,42),b0=P([0,0],u,bk*.98),L2=ray(b0,neg(r),115,L1),R2=ray(b0,r,115,R1);let A=P(f0,neg(r),L1),B=P(b0,neg(r),L2),C=P(b0,r,R2),D=P(f0,r,R1);
-  if(inside)[A,B,C,D]=[A,B,C,D].map((p,i)=>{if(i===0||i===3)return p;let m=null;Rg.forEach(q=>{const e=Math.hypot(q[0]-p[0],q[1]-p[1]);if(e<30&&(!m||e<m.e))m={e,q}});return m?m.q:p});
-  const wd=L1+R1,gap=Math.min(wd*.5,44),h=(wd-gap)/2;return[P(A,r,h),A,B,C,D,P(D,neg(r),h)].map(ll)}
+  // work in yard coordinates (x across, y away from the street), then trim the real lot shape to the part around the tap
+  const f0=P([0,0],neg(u),dn),reach=(v,max,def)=>Math.min(ray([0,0],v,1e8,1e8),ray(f0,v,1e8,1e8))<max?max+40:def,Lc=reach(neg(r),105,42),Rc=reach(r,105,42),Uc=ray([0,0],u,1e8,1e8)<110?150:45;
+  let poly=[[-Lc,-dn],[-Lc,Uc],[Rc,Uc],[Rc,-dn]];
+  if(inside){let q=Rg.map(p=>[p[0]*r[0]+p[1]*r[1],p[0]*u[0]+p[1]*u[1]]);[[0,-Lc,1],[0,Rc,-1],[1,-dn,1],[1,Uc,-1]].forEach(([k,v,g])=>{const o=[];q.forEach((a,n)=>{const b=q[(n+1)%q.length],A=(a[k]-v)*g>=0,B=(b[k]-v)*g>=0;if(A)o.push(a);if(A!==B){const t=(v-a[k])/(b[k]-a[k]);o.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}});q=o});
+    q=q.filter((a,n)=>{const b=q[(n+1)%q.length];return Math.hypot(a[0]-b[0],a[1]-b[1])>2});
+    // drop points that barely bend the line
+    q=q.filter((b,n)=>{const a=q[(n+q.length-1)%q.length],c=q[(n+1)%q.length],l=Math.hypot(c[0]-a[0],c[1]-a[1])||1;return Math.abs((c[0]-a[0])*(a[1]-b[1])-(a[0]-b[0])*(c[1]-a[1]))/l>1.5});
+    if(q.length>=3&&q.length<=9)poly=q}
+  // the side facing the house: open in the middle, short pieces at both ends
+  let fe=-1,fl=0;poly.forEach((a,n)=>{const b=poly[(n+1)%poly.length],l=Math.hypot(a[0]-b[0],a[1]-b[1]);if(Math.abs(a[1]+dn)<1&&Math.abs(b[1]+dn)<1&&l>fl){fl=l;fe=n}});
+  if(fe<0)poly.forEach((a,n)=>{const b=poly[(n+1)%poly.length],m=-(a[1]+b[1])/2;if(fe<0||m>fl){fl=m;fe=n}});
+  const N=poly.length,E1=poly[fe],E2=poly[(fe+1)%N],wd=Math.hypot(E1[0]-E2[0],E1[1]-E2[1]),h=(wd-Math.min(wd*.5,44))/2,to2=(a,b,t)=>[a[0]+(b[0]-a[0])*t/wd,a[1]+(b[1]-a[1])*t/wd];
+  const path=[to2(E2,E1,h)];for(let n=0;n<N;n++)path.push(poly[(fe+1+n)%N]);path.push(to2(E1,E2,h));
+  return path.map(p=>ll([p[0]*r[0]+p[1]*u[0],p[0]*r[1]+p[1]*u[1]]))}
 // ---- find the house
 let sug=[],sugT=0,sugN=0;
 const jget=(u,ms=9000)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{signal:c.signal}).then(r=>r.json()).finally(()=>clearTimeout(t))};
