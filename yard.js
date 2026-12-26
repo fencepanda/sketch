@@ -202,7 +202,7 @@ function open(o){
 // ---- instant 3D: the drawn fence standing on the satellite photo of the yard.
 // sat=[{d:ImageData,ox,oy,s},...] sharpest first: pixel of the plan's zero point and pixels per foot
 // fine grass texture, only used where the photo is stretched bigger than its own pixels
-const GR=(()=>{const n=256,a=new Float32Array(n*n),R=(i=>()=>{i=(i*1664525+1013904223)>>>0;return i/4294967296})(7);for(let i=0;i<a.length;i++)a[i]=R()-.5;const b=new Float32Array(n*n);for(let y=0;y<n;y++)for(let x=0;x<n;x++)b[y*n+x]=a[y*n+x]*.9+(a[((y+1)&255)*n+x]+a[((y+2)&255)*n+x]+a[((y+3)&255)*n+x])*.45;return b})();
+const GR=(()=>{const n=256,a=new Float32Array(n*n),R=(i=>()=>{i=(i*1664525+1013904223)>>>0;return i/4294967296})(7);for(let i=0;i<a.length;i++)a[i]=R()-.5;const b=new Float32Array(n*n);for(let y=0;y<n;y++)for(let x=0;x<n;x++)b[y*n+x]=a[y*n+x]*1.1+(a[((y+1)&255)*n+x]+a[y*n+((x+1)&255)]+a[((y+1)&255)*n+((x+1)&255)])*.35;return b})(),gr=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,a=(j&255)*256,b=((j+1)&255)*256,p=i&255,q=(i+1)&255;return(GR[a+p]*(1-u)+GR[a+q]*u)*(1-v)+(GR[b+p]*(1-u)+GR[b+q]*u)*v};
 function scene(x,W,H,o){
   const pts=o.plan.runs.flatMap(r=>r.pts),X=pts.map(p=>p[0]),Y=pts.map(p=>p[1]),mn=(a)=>Math.min(...a),mx=(a)=>Math.max(...a),cx=(mn(X)+mx(X))/2,cy=(mn(Y)+mx(Y))/2,ext=Math.max(24,Math.hypot(mx(X)-mn(X),mx(Y)-mn(Y))/2);
   const D=ext*2.15*(o.zoom||1),C=D*.46+4,k={x:cx-Math.sin(o.yaw)*D,y:cy-Math.cos(o.yaw)*D,yaw:o.yaw,pitch:Math.atan((C-2)/D),roll:0,C,f:Math.min(W,H*1.45)*.98,W,H};
@@ -210,10 +210,10 @@ function scene(x,W,H,o){
   let AR=112,AG=128,AB=84;if(S){let a=0,b=0,c=0,m=0;for(let i=0;i<sd.length;i+=4*997){a+=sd[i];b+=sd[i+1];c+=sd[i+2];m++}AR=a/m;AG=b/m;AB=c/m}
   let q=0;for(let v=0;v<H;v++){const r1=-(v+.5-H/2)/k.f,dy=r1*cp-sp,dz=r1*sp+cp,t=dy<-.002?-C/dy:0,Z=dz*t,sky=!t||Z>far*4,hz=t?Math.max(0,Math.min(1,(Z-D*1.7)/far)):1,sk=Math.max(0,Math.min(1,v/(H*.35)));
     // per row: skip photos much finer than the screen here, and add grass where the photo is coarser than the screen
-    const fpp=t/k.f;let L0=0;while(L0<LV.length-1&&LV[L0].s*fpp>1.7&&LV[L0+1].s*fpp>.8)L0++;const g=S&&!sky?Math.max(0,Math.min(1,(1/(LV[0].s*fpp)-1.2)/3.5))*.3:0;
+    const fpp=t/k.f,fine=k.f/9;let L0=0;while(L0<LV.length-1&&LV[L0].s*fpp>1.7&&LV[L0+1].s*fpp>.8)L0++;const g=S&&!sky?Math.max(0,Math.min(1,(1/(LV[0].s*fpp)-1.2)/3.5))*.3:0;
     for(let u=0;u<W;u++,q+=4){let a=150+sk*62,b=188+sk*36,c=222+sk*16;if(!sky){const GX=(u+.5-W/2)*fpp,e=k.x+GX*cyw+Z*sy,n=k.y-GX*sy+Z*cyw;let A=AR,B=AG,E=AB;
       for(let l=L0;l<LV.length;l++){const T=LV[l],fx=T.ox+e*T.s-.5,fy=T.oy-n*T.s-.5,ix=Math.floor(fx),iy=Math.floor(fy);if(ix<0||iy<0||ix>=T.w-1||iy>=T.h-1)continue;const p=T.p,wx=fx-ix,wy=fy-iy,i=(iy*T.w+ix)*4,j=i+T.w*4,w0=(1-wx)*(1-wy),w1=wx*(1-wy),w2=(1-wx)*wy,w3=wx*wy;A=p[i]*w0+p[i+4]*w1+p[j]*w2+p[j+4]*w3;B=p[i+1]*w0+p[i+5]*w1+p[j+1]*w2+p[j+5]*w3;E=p[i+2]*w0+p[i+6]*w1+p[j+2]*w2+p[j+6]*w3;break}
-      if(g>.01){const vg=(A>B?A:B)-E;if(vg>8){const m=1+g*(vg>30?1:(vg-8)/22)*(GR[((n*26)&255)*256+((e*26)&255)]+GR[((n*9.3+91)&255)*256+((e*9.3+37)&255)]*.8);A*=m;B*=m;E*=m}}
+      if(g>.01){const lm=A*.3+B*.59+E*.11,vg=(lm<150?1:lm>195?0:(195-lm)/45)*(lm>112&&E>B-9?.25:1);if(vg>0){const m=1+g*vg*((t<fine?gr(e*11,n*11)*(1-t/fine)*1.1:0)+gr(e*4.3+37,n*4.3+91)*.8+gr(e*1.37+11,n*1.37+53)*.45);A*=m;B*=m;E*=m}}
       a=A+(206-A)*hz;b=B+(220-B)*hz;c=E+(230-E)*hz}d[q]=a;d[q+1]=b;d[q+2]=c;d[q+3]=255}}
   x.putImageData(im,0,0);
   render(x,W,H,{cam:k,secs:o.plan.runs.flatMap(r=>r.segs.map(g=>({a:place(k,g.a),b:place(k,g.b),gates:g.gates}))),style:o.style,h:o.h})}
