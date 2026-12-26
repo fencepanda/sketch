@@ -32,7 +32,9 @@ h2{font-size:26px;line-height:1.1;font-weight:800;margin:0 0 4px}
 #home{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:calc(100% - 60px)}
 #home .l{padding:clamp(28px,6vw,84px);display:flex;flex-direction:column;justify-content:center}
 #home .l p{font-size:20px;max-width:34ch;margin:0 0 24px;color:var(--muted)}
-#adr{display:flex;gap:8px;max-width:540px}
+#adr{display:flex;gap:8px;max-width:540px;position:relative}
+#sug{position:absolute;z-index:20;left:0;right:0;top:64px;background:#fff;border:1.5px solid var(--ink);border-radius:12px;overflow:hidden;box-shadow:0 10px 30px #0003}
+#sug button{display:block;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;font-weight:600;min-height:54px}
 #adr input{flex:1;min-height:58px;font-size:18px}
 #adr button{min-height:58px;white-space:nowrap}
 #home .l .n{font-size:15px;margin:14px 0 0;color:var(--muted)}
@@ -43,51 +45,53 @@ h2{font-size:26px;line-height:1.1;font-weight:800;margin:0 0 4px}
 @keyframes d{to{stroke-dashoffset:0}}@keyframes p{to{opacity:1}}
 #tool{display:grid;grid-template-columns:minmax(0,1fr) 420px;height:calc(100% - 60px)}
 #mw{position:relative;background:#2b2b2b}
-#map{position:absolute;inset:0;background:#2b2b2b}
-#hint{position:absolute;z-index:900;top:12px;left:12px;right:12px;margin:auto;max-width:420px;background:#111;color:#fff;border-radius:12px;padding:10px 16px;font-weight:700;text-align:center;pointer-events:none}
+#map,#v3{position:absolute;inset:0;width:100%;height:100%;background:#2b2b2b}
+#tool.form{display:block;max-width:560px;margin:0 auto}#tool.form #mw{display:none}#tool.form #side{border:0}
+#v3{touch-action:none;cursor:grab;display:block}
+#hint{position:absolute;z-index:900;top:12px;left:12px;right:60px;margin:auto;text-wrap:balance;line-height:1.25;max-width:420px;background:#111;color:#fff;border-radius:12px;padding:10px 16px;font-weight:700;text-align:center;pointer-events:none}
 #bar{position:absolute;z-index:900;left:8px;right:8px;bottom:26px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;pointer-events:none}
 #bar>*{pointer-events:auto;box-shadow:0 4px 16px #0006}
 .seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:#fff}
 .seg button{border:0;padding:8px 20px}
 .on{background:var(--ink)!important;color:#fff!important}
 .gs{background:#fff;border-radius:14px;padding:6px;display:flex;gap:4px;flex-wrap:wrap;justify-content:center;flex-basis:100%;max-width:520px}
-.gs button{min-height:44px;padding:6px 11px;font-size:15px;border-color:var(--line)}
+.gs button{min-height:50px;padding:5px 9px;font-size:14px;line-height:1.15;border-color:var(--line);flex:1;white-space:nowrap}.gs small{display:block;font-weight:600;opacity:.75;font-size:13px}
 #side{overflow-y:auto;padding:20px 22px 26px;border-left:1px solid var(--line)}
 .big{display:flex;gap:10px;margin:12px 0}
 .big div{flex:1;background:var(--soft);border-radius:12px;padding:12px 14px;font-weight:700;color:var(--muted);font-size:14px}
 .big b{display:block;font-size:34px;line-height:1.1;color:var(--ink)}
 .rw{display:flex;gap:8px;margin-top:16px}
 .rw .go{flex:1}
-.mats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.mats button{padding:0;overflow:hidden;text-align:left;border-color:var(--line);font-size:15px;line-height:1.2}
-.mats canvas{display:block;width:100%;height:84px;background:#cfe0ea}
-.mats span{display:block;padding:8px 10px 10px}
-.mats small{display:block;font-weight:600;opacity:.7}
-.mats .on{border-color:var(--ink)}
+.st{display:flex;gap:6px;list-style:none;margin:0 0 12px;padding:0}.st li{flex:1;height:5px;border-radius:3px;background:var(--line)}.st .on{background:var(--go)!important}
+.sum{margin:2px 0 0;font-size:18px}
+.grp{display:flex;gap:12px;align-items:flex-start;margin-top:12px}.grp>span{width:52px;flex:none;font-weight:700;font-size:15px;padding-top:12px;color:var(--muted)}.grp>div{display:flex;flex-wrap:wrap;gap:8px}
+.sw{display:flex;align-items:center;gap:8px;min-height:46px;padding:7px 13px 7px 9px;border-color:#c9c9c4;font-size:15px;border-radius:12px}.sw i{width:26px;height:26px;border-radius:7px;border:1.5px solid #0003;flex:none}.sw:not(:has(i)){padding-left:13px}
+.gate{background:#ff922b;border-color:#ff922b;color:#111}
 .yd{width:100%;border-radius:12px;display:block;margin-top:12px}
 .er{background:#ffe3e3;border-radius:10px;padding:10px 14px;margin-top:12px;font-weight:600}
 .fine{font-size:14px;color:var(--muted);margin:12px 0 0}
 .hp{position:absolute;left:-9999px}
 #ok{max-width:640px;margin:0 auto;padding:clamp(28px,7vw,80px) 20px}
+#ok p{font-size:20px}
 #ok h1{font-size:clamp(36px,6vw,54px)}
 #ok a{white-space:nowrap;font-weight:800;color:inherit}
 .lb{background:#fff;border:1.5px solid #111;border-radius:6px;padding:1px 6px;font:800 13px "Hanken Grotesk",sans-serif;white-space:nowrap;transform:translate(-50%,-50%);display:inline-block}
-.lb.g{background:#ff922b}
-.vx{width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#fff;border:4px solid #111;box-shadow:0 1px 6px #0008}
+.lb.g{background:#ff922b;font-size:14px;padding:6px 10px;border-radius:9px;margin-top:30px}.lb.s{outline:3px solid #1c7ed6}
+.vx{width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center}.vx:before{content:"";width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid #1c7ed6;box-shadow:0 1px 6px #000a}.vx.s:before{background:#1c7ed6;border-color:#fff}
 @media(max-width:860px){
  #home{grid-template-columns:1fr;grid-template-rows:auto minmax(300px,1fr)}#home .l{padding:30px 20px 26px}#home .l p{font-size:18px;margin-bottom:18px}
- #tool{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;height:calc(100dvh - 60px)}#tool.form{height:auto;display:block}#tool.form #mw{height:200px}#tool.form #side{max-height:none}
- #side{border:0;max-height:46dvh;padding:14px 18px 18px}#side h2{font-size:22px}.big{margin:8px 0}.big b{font-size:28px}.big div{padding:8px 12px}.sub{margin-bottom:8px}#bar{bottom:22px}.rw{margin-top:10px}
+ #tool{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;height:calc(100dvh - 60px)}#tool.form{height:auto;display:block}#tool.form #mw{display:none}#tool.form #side{max-height:none}
+ #side{border:0;max-height:54dvh;padding:14px 18px 18px}#side h2{font-size:22px}.big{margin:8px 0}.big b{font-size:28px}.big div{padding:8px 12px}.sub{margin-bottom:8px}#bar{bottom:22px}.rw{margin-top:10px}
 }
-@media(max-width:420px){.seg button{padding:8px 13px}#bar>button{padding:8px 13px}#adr{flex-direction:column}}
+@media(max-width:560px){#bar>button{padding:8px 13px;font-size:16px}#adr{flex-direction:column}#sug{top:62px}.grp{gap:8px}.grp>span{width:46px;font-size:14px}.sw{padding:6px 10px 6px 7px;font-size:14px;min-height:44px}.gs button{padding:5px 5px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){.fl,.pop{animation:none;stroke-dashoffset:0;opacity:1}}
 </style>
 </head>
 <body>
 <header><b>Fence Panda</b><a href="tel:+12603307770">(260) 330-7770</a></header>
 <main id="home">
-  <div class="l"><h1>Draw your new fence.</h1><p>Find your yard on the map, tap where the fence goes, and see the footage. Send it to us when you like it.</p>
-    <form id="adr"><input id="q" aria-label="Your home address" placeholder="Your home address" autocomplete="street-address" enterkeyhint="search" required><button class="go">Find my yard</button></form>
+  <div class="l"><h1>Draw your new fence.</h1><p>Tap your back yard, and see your fence in 3D. It takes about a minute.</p>
+    <form id="adr"><input id="q" aria-label="Your home address" placeholder="Your home address" autocomplete="off" enterkeyhint="search" required><button class="go">Find my yard</button><div id="sug" hidden></div></form>
     <div class="er" id="hErr" role="alert" hidden></div><p class="n">Homes in Fort Wayne and Northeast Indiana. No sign-up to draw.</p></div>
   <div class="r" aria-hidden="true"><svg viewBox="0 0 600 640" preserveAspectRatio="xMidYMid slice"><rect width="600" height="640" fill="#6b9150"/><path d="M0 0h600v640H0z" fill="none"/><g fill="#5f8447"><path d="M0 60h600v46H0zM0 152h600v46H0zM0 244h600v46H0zM0 336h600v46H0zM0 428h600v46H0z"/></g><rect y="574" width="600" height="66" fill="#8d8f8c"/><rect y="560" width="600" height="14" fill="#cfcdc4"/><path d="M392 470h70v104h-70z" fill="#cfcdc4"/>
     <rect x="96" y="80" width="408" height="470" fill="none" stroke="#ffd43b" stroke-width="3" stroke-dasharray="9 7"/>
@@ -97,96 +101,154 @@ h2{font-size:26px;line-height:1.1;font-weight:800;margin:0 0 4px}
     <path class="pop" style="animation-delay:3.7s" d="M492 300v52" stroke="#ff922b" stroke-width="13"/>
     <g font-family="Hanken Grotesk,system-ui,sans-serif" font-weight="800" font-size="19" text-anchor="middle"><g class="pop" style="animation-delay:1.5s"><rect x="78" y="236" width="60" height="30" rx="6" fill="#fff" stroke="#111" stroke-width="2"/><text x="108" y="258">64'</text></g><g class="pop" style="animation-delay:2.4s"><rect x="270" y="77" width="60" height="30" rx="6" fill="#fff" stroke="#111" stroke-width="2"/><text x="300" y="99">77'</text></g><g class="pop" style="animation-delay:3.2s"><rect x="462" y="186" width="60" height="30" rx="6" fill="#fff" stroke="#111" stroke-width="2"/><text x="492" y="208">64'</text></g></g></svg></div>
 </main>
-<main id="tool" hidden><div id="mw"><div id="map"></div><div id="hint" role="status"></div><div id="bar"></div></div><section id="side"></section></main>
+<main id="tool" hidden><div id="mw"><div id="map"></div><canvas id="v3" aria-label="Your fence in 3D. Drag to look around." hidden></canvas><div id="hint" role="status"></div><div id="bar"></div></div><section id="side"></section></main>
 <main id="ok" hidden></main>
-<script src="../vendor/leaflet.js"></script><script src="../yard.js"></script>
+<script src="../vendor/leaflet.js"></script><script src="../yard.js?v=7"></script>
 <script>
 {
 // ---- settings
 const API='https://xzkcfxxloyzxpvwepxai.supabase.co/rest/v1/rpc/submit_homeowner_sketch',KEY='sb_publishable_RyoC2SOM9UWYyRj5phryRg_T3QTZnXv';
 // Swap this for the paid/keyed map address before running ads.
 const TILES='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
-const PARCEL='https://gisdata.in.gov/server/rest/services/Hosted/Parcel_Boundaries_of_Indiana_2025/FeatureServer/0/query',GEO='https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?';
+const PARCEL='https://gisdata.in.gov/server/rest/services/Hosted/Parcel_Boundaries_of_Indiana_2025/FeatureServer/0/query',GEO='https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/';
 const CONSENT='By tapping Send, you agree Fence Panda can call, text and email you about your fence at the number and email above, including with automated messages. Agreeing is not required to buy. Message and data rates may apply. Reply STOP to opt out.';
-const GATES=[['w4',"4' walk",4],['w5',"5' walk",5],['d8',"8' double",8],['d10',"10' double",10]],gw=t=>GATES.find(g=>g[0]===t)||GATES[0];
-const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),uid=()=>Math.random().toString(36).slice(2,10),FT=3.28084;
+const GATES=[['w4','4 ft','walk',4],['w5','5 ft','walk',5],['d8','8 ft','double',8],['d10','10 ft','double',10]],gw=t=>GATES.find(g=>g[0]===t)||GATES[0];
+// what homeowners can pick: [id, group, label, heights, swatch, line color on the map]
+const MATS=[['cedar','Cedar','Cedar',[6],'#b27e50'],['whitevinyl','Vinyl','White vinyl',[6],'#f4f4f2'],['tanvinyl','Vinyl','Tan vinyl',[6],'#d6c7aa'],['adobevinyl','Vinyl','Adobe vinyl',[6],'#b49e82'],['grayvinyl','Vinyl','Gray vinyl',[6],'#8e9193'],['grainvinyl','Vinyl','Mocha walnut vinyl',[6],'#76543e'],['aluminum','Metal','Black aluminum',[4,5],'#1e1f21'],['blackchain','Metal','Black chain link',[4,5],'#3a3c3e'],['chain','Metal','Silver chain link',[4,5],'#b4b9bd']];
+const LEADNAME={cedar:'Cedar',whitevinyl:'White vinyl',tanvinyl:'Color vinyl (Tan)',adobevinyl:'Color vinyl (Adobe)',grayvinyl:'Color vinyl (Gray)',grainvinyl:'Wood-grain vinyl (Mocha Walnut)',aluminum:'Black aluminum',blackchain:'Black chain link',chain:'Galvanized chain link'};
+const mat=id=>MATS.find(m=>m[0]===id),$=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),uid=()=>Math.random().toString(36).slice(2,10),FT=3.28084;
 const t0=Date.now(),qs=new URLSearchParams(location.search),source={};['utm_source','utm_medium','utm_campaign','utm_content','fbclid'].forEach(k=>{if(qs.get(k))source[k]=qs.get(k).slice(0,200)});
-const S={step:1,address:'',parcel:null,parcelId:null,ll:null,runs:[],gates:[],mat:null,h:null,pic:null,yard:null,photo:null,f:{}};
-let map,gA,gB,gC,mode='fence',cur=null,sel=null,hist=[],sending=false,err='';
+const S={step:1,address:'',parcel:null,parcelId:null,ll:null,street:null,runs:[],gates:[],mat:'cedar',picked:false,h:6,pic:null,yard:null,photo:null,f:{}};
+// mode: 'spot' = waiting for one tap on the back yard, 'edit' = drag to fit, 'hand' = tapping corners one by one
+let map,gA,gB,gC,mode='spot',cur=null,sel=null,dot=null,hist=[],sending=false,err='';
 const d=(a,b)=>map.distance(L.latLng(a),L.latLng(b))*FT,len=r=>r.pts.slice(1).reduce((s,p,i)=>s+d(r.pts[i],p),0);
 const at=(r,f)=>{let a=0;for(let i=1;i<r.pts.length;i++){const s=d(r.pts[i-1],r.pts[i]);if(a+s>=f||i===r.pts.length-1){const t=s?Math.max(0,Math.min(1,(f-a)/s)):0,p=r.pts[i-1],q=r.pts[i];return[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]}a+=s}return r.pts[0]};
 const cut=(r,f0,f1)=>{const o=[at(r,f0)];let a=0;for(let i=1;i<r.pts.length;i++){a+=d(r.pts[i-1],r.pts[i]);if(a>f0&&a<f1)o.push(r.pts[i])}o.push(at(r,f1));return o};
-const clamp=g=>{const r=S.runs.find(x=>x.id===g.runId),w=gw(g.type)[2],l=len(r);g.at=Math.max(Math.min(w/2,l/2),Math.min(g.at,l-w/2))};
-const total=()=>Math.max(0,Math.round(S.runs.reduce((s,r)=>s+len(r),0)-S.gates.reduce((s,g)=>s+gw(g.type)[2],0)));
-const lines=()=>S.runs.some(r=>r.pts.length>1);
-const icon=h=>L.divIcon({className:'',html:h,iconSize:[0,0]});
-// ---- property corners: drop the county's tiny in-between points, then let taps near a corner or line land on it
+const run=id=>S.runs.find(x=>x.id===id),clamp=g=>{const r=run(g.runId),w=gw(g.type)[3],l=len(r);g.at=Math.max(Math.min(w/2,l/2),Math.min(g.at,l-w/2))};
+const total=()=>Math.max(0,Math.round(S.runs.reduce((s,r)=>s+len(r),0)-S.gates.reduce((s,g)=>s+gw(g.type)[3],0)));
+const lines=()=>S.runs.some(r=>r.pts.length>1),icon=h=>L.divIcon({className:'',html:h,iconSize:[0,0]});
+// spot on the fence closest to a point on the map
+function near(ll){const p=map.latLngToLayerPoint(ll);let b=null;S.runs.forEach(r=>{let a=0;for(let i=1;i<r.pts.length;i++){const A=map.latLngToLayerPoint(r.pts[i-1]),B=map.latLngToLayerPoint(r.pts[i]),c=L.LineUtil.closestPointOnSegment(p,A,B),px=c.distanceTo(p),q=map.layerPointToLatLng(c);if(!b||px<b.px)b={px,r,i,ll:[q.lat,q.lng],at:a+d(r.pts[i-1],[q.lat,q.lng])};a+=d(r.pts[i-1],r.pts[i])}});return b}
+// ---- property corners: drop the county's tiny in-between points, then let dots near a corner or line land on it
 let ring=null;
 function setRing(g){ring=null;if(!g)return;const ps=g.type==='Polygon'?[g.coordinates]:g.coordinates;let R=ps.reduce((a,b)=>b[0].length>a[0].length?b:a)[0].map(c=>[c[1],c[0]]);R.pop();if(R.length<3)return;
   const k=Math.cos(R[0][0]*Math.PI/180);let s=0;R.forEach((p,i)=>{if(p[1]<R[s][1])s=i});const rot=R.slice(s).concat(R.slice(0,s+1)),pt=rot.map(p=>L.point(p[1]*111320*k,p[0]*110540)),o=[];let j=0;
   L.LineUtil.simplify(pt,.4).forEach(q=>{while(j<pt.length&&!(pt[j].x===q.x&&pt[j].y===q.y))j++;if(j<pt.length)o.push(rot[j])});o.pop();if(o.length>2)ring=o}
 function snapTo(ll){if(!ring)return ll;const p=map.latLngToContainerPoint(ll);let b=null;
   ring.forEach(c=>{const q=map.latLngToContainerPoint(c).distanceTo(p);if(q<26&&d(ll,c)<14&&(!b||q<b.q))b={q,ll:c.slice()}});if(b)return b.ll;
-  ring.forEach((c,i)=>{const A=map.latLngToContainerPoint(c),B=map.latLngToContainerPoint(ring[(i+1)%ring.length]),x=L.LineUtil.closestPointOnSegment(p,A,B),q=x.distanceTo(p),g=map.containerPointToLatLng(x);if(q<20&&d(ll,[g.lat,g.lng])<10&&(!b||q<b.q))b={q,ll:[g.lat,g.lng]}});return b?b.ll:ll}
+  ring.forEach((c,i)=>{const A=map.latLngToContainerPoint(c),B=map.latLngToContainerPoint(ring[(i+1)%ring.length]),x=L.LineUtil.closestPointOnSegment(p,A,B),q=x.distanceTo(p),g=map.containerPointToLatLng(x);if(q<16&&d(ll,[g.lat,g.lng])<8&&(!b||q<b.q))b={q,ll:[g.lat,g.lng]}});return b?b.ll:ll}
+// ---- one tap: build a back yard fence around the tapped spot. Sides follow the property lines when they are close; the side facing the house is left open for the house.
+function backyard(T){const k=364812.7,kx=k*Math.cos(T[0]*Math.PI/180),xy=p=>[(p[1]-T[1])*kx,(p[0]-T[0])*k],ll=p=>[T[0]+p[1]/k,T[1]+p[0]/kx],Rg=ring?ring.map(xy):null;
+  const st=S.street?xy(S.street):null,hs=S.ll?xy(S.ll):null;let u=[0,1];
+  // "up" points away from the street, squared to the property line nearest the street
+  const to=st&&Math.hypot(...st)>15?st:hs&&Math.hypot(...hs)>15?hs:[0,-40];let w=[-to[0],-to[1]];const wl=Math.hypot(...w)||1;w=[w[0]/wl,w[1]/wl];u=w;
+  if(Rg){let b=null;Rg.forEach((p,i)=>{const q=Rg[(i+1)%Rg.length],e=[q[0]-p[0],q[1]-p[1]],l=Math.hypot(...e);if(l<25)return;[[e[0]/l,e[1]/l],[-e[1]/l,e[0]/l]].forEach(v=>{const c=Math.abs(v[0]*w[0]+v[1]*w[1]);if(c<.72)return;const sc=l*c;if(!b||sc>b.sc){const g=v[0]*w[0]+v[1]*w[1]>0?1:-1;b={sc,v:[v[0]*g,v[1]*g]}}})});if(b)u=b.v}
+  const r=[u[1],-u[0]],inside=Rg&&Rg.reduce((c,p,i)=>{const q=Rg[(i+1)%Rg.length];return(p[1]>0)!==(q[1]>0)&&0<(q[0]-p[0])*(0-p[1])/(q[1]-p[1])+p[0]?!c:c},false);
+  const ray=(o,v,max,def)=>{let t=1e9;if(inside)Rg.forEach((p,i)=>{const q=Rg[(i+1)%Rg.length],e=[q[0]-p[0],q[1]-p[1]],D=v[0]*e[1]-v[1]*e[0];if(Math.abs(D)<1e-9)return;const a=((p[0]-o[0])*e[1]-(p[1]-o[1])*e[0])/D,s=((p[0]-o[0])*v[1]-(p[1]-o[1])*v[0])/D;if(a>0&&s>=0&&s<=1)t=Math.min(t,a)});return t<max?t:def};
+  const P=(o,v,t)=>[o[0]+v[0]*t,o[1]+v[1]*t],neg=v=>[-v[0],-v[1]];
+  let dn=30;if(hs){const y=-(hs[0]*u[0]+hs[1]*u[1]),x=Math.abs(hs[0]*r[0]+hs[1]*r[1]);if(y>28&&y<85&&x<60)dn=y-14}dn=Math.min(dn,ray([0,0],neg(u),dn,dn));
+  const f0=P([0,0],neg(u),dn),bk=ray([0,0],u,85,45);
+  // each corner is found on its own, so angled lots still follow their lines
+  const L1=ray(f0,neg(r),75,42),R1=ray(f0,r,75,42),b0=P([0,0],u,bk*.98),L2=ray(b0,neg(r),75,L1),R2=ray(b0,r,75,R1);let A=P(f0,neg(r),L1),B=P(b0,neg(r),L2),C=P(b0,r,R2),D=P(f0,r,R1);
+  if(inside)[A,B,C,D]=[A,B,C,D].map((p,i)=>{if(i===0||i===3)return p;let m=null;Rg.forEach(q=>{const e=Math.hypot(q[0]-p[0],q[1]-p[1]);if(e<30&&(!m||e<m.e))m={e,q}});return m?m.q:p});
+  const wd=L1+R1,gap=Math.min(wd*.5,44),h=(wd-gap)/2;return[P(A,r,h),A,B,C,D,P(D,neg(r),h)].map(ll)}
 // ---- find the house
-async function find(q){
-  const r=await fetch(GEO+new URLSearchParams({SingleLine:q,f:'json',maxLocations:1,location:'-85.14,41.08',countryCode:'USA',outFields:'Addr_type'})).then(r=>r.json()),c=r.candidates&&r.candidates[0];
-  if(!c||c.score<80||!/PointAddress|StreetAddress|Subaddress/.test((c.attributes||{}).Addr_type||'PointAddress'))throw new Error('We could not find that address. Add the city or ZIP and try again.');
+let sug=[],sugT=0,sugN=0;
+const jget=(u,ms=9000)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{signal:c.signal}).then(r=>r.json()).finally(()=>clearTimeout(t))};
+function showSug(){$('sug').innerHTML=sug.map((s,i)=>'<button type="button" data-i="'+i+'">'+esc(s.text.replace(/, USA$/,''))+'</button>').join('');$('sug').hidden=!sug.length}
+$('q').addEventListener('input',()=>{clearTimeout(sugT);const t=$('q').value.trim(),n=++sugN;if(t.length<5){sug=[];showSug();return}sugT=setTimeout(async()=>{try{const j=await jget(GEO+'suggest?'+new URLSearchParams({text:t,f:'json',location:'-85.14,41.08',distance:'190000',countryCode:'USA',category:'Address',maxSuggestions:4}));if(n===sugN){sug=(j.suggestions||[]).filter(s=>!s.isCollection);showSug()}}catch(e){}},220)});
+$('sug').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=sug[b.dataset.i];$('q').value=s.text.replace(/, USA$/,'');sug=[];sugN++;showSug();go1(s.magicKey)};
+async function find(q,key){const p={SingleLine:q,f:'json',maxLocations:1,location:'-85.14,41.08',countryCode:'USA',outFields:'Addr_type,X,Y'};if(key)p.magicKey=key;
+  const j=await jget(GEO+'findAddressCandidates?'+new URLSearchParams(p)),c=j.candidates&&j.candidates[0],a=c&&c.attributes||{};
+  if(!c||c.score<80||!/PointAddress|StreetAddress|Subaddress/.test(a.Addr_type||'PointAddress'))throw new Error('We could not find that address. Add the city or ZIP and try again.');
   const la=c.location.y,lo=c.location.x;if(L.latLng(la,lo).distanceTo([41.0793,-85.1394])>193000)throw new Error('That looks outside our area. Call us at (260) 330-7770 and we will tell you for sure.');
-  S.address=c.address.replace(/, USA$/,'');await pick(la,lo)}
-async function pick(la,lo){S.ll=[la,lo];S.parcel=null;S.parcelId=null;
-  try{const g=await fetch(PARCEL+'?'+new URLSearchParams({geometry:lo+','+la,geometryType:'esriGeometryPoint',inSR:4326,spatialRel:'esriSpatialRelIntersects',outFields:'parcel_id',outSR:4326,f:'geojson'})).then(r=>r.json()),f=g.features&&g.features[0];if(f){S.parcel=f.geometry;S.parcelId=f.properties.parcel_id||null}}catch(e){}
+  S.address=c.address.replace(/, USA$/,'');S.ll=[la,lo];S.street=a.X&&a.Y?[a.Y,a.X]:null;S.parcel=null;S.parcelId=null;
+  try{const g=await jget(PARCEL+'?'+new URLSearchParams({geometry:lo+','+la,geometryType:'esriGeometryPoint',inSR:4326,spatialRel:'esriSpatialRelIntersects',outFields:'parcel_id',outSR:4326,f:'geojson'})),f=g.features&&g.features[0];if(f){S.parcel=f.geometry;S.parcelId=f.properties.parcel_id||null}}catch(e){}
   setRing(S.parcel)}
-$('adr').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;b.textContent='Looking…';$('hErr').hidden=true;
-  try{await find($('q').value.trim());$('home').hidden=true;$('tool').hidden=false;start()}catch(x){$('hErr').textContent=/^(We|That)/.test(x.message)?x.message:'The map did not load. Check your connection and try again.';$('hErr').hidden=false}b.disabled=false;b.textContent='Find my yard'};
-function start(){if(!map){map=L.map('map',{maxZoom:22,doubleClickZoom:false,zoomControl:false});if(!('ontouchstart' in window))L.control.zoom({position:'topright'}).addTo(map);
-    L.tileLayer(TILES,{maxNativeZoom:19,maxZoom:22,attribution:'Imagery © Esri · Property lines © Indiana GIO'}).addTo(map);gA=L.layerGroup().addTo(map);gB=L.layerGroup().addTo(map);gC=L.layerGroup().addTo(map);map.on('click',tap);new ResizeObserver(()=>map.invalidateSize({pan:false})).observe($('mw'))}
-  S.runs=[];S.gates=[];cur=null;sel=null;hist=[];S.step=1;side();view();draw()}
-function view(){map.invalidateSize();gA.clearLayers();if(S.parcel){const l=L.geoJSON(S.parcel,{interactive:false,style:{color:'#ffd43b',weight:3,fillOpacity:.05}}).addTo(gA);map.fitBounds(l.getBounds(),{padding:[36,36],maxZoom:21,animate:false})}else map.setView(S.ll,20)}
-function draw(){gB.clearLayers();gC.clearLayers();const ed=S.step===1;
-  S.runs.forEach(r=>{if(r.pts.length>1){L.polyline(r.pts,{color:'#000',weight:10,opacity:.65,interactive:false}).addTo(gB);L.polyline(r.pts,{color:'#fff',weight:5,interactive:false}).addTo(gB);
-      r.pts.slice(1).forEach((p,i)=>L.marker([(p[0]+r.pts[i][0])/2,(p[1]+r.pts[i][1])/2],{interactive:false,icon:icon('<span class="lb">'+Math.round(d(r.pts[i],p))+"'</span>")}).addTo(gB))}
-    if(ed)r.pts.forEach((p,i)=>{const m=L.marker(p,{draggable:true,icon:icon('<div class="vx"></div>')}).addTo(gC);m.on('dragstart',snap);m.on('dragend',e=>{const q=e.target.getLatLng();r.pts[i]=snapTo([q.lat,q.lng]);S.gates.filter(g=>g.runId===r.id).forEach(clamp);draw();side()});m.on('click',()=>{if(mode==='fence')add(r.pts[i].slice())})})});
-  S.gates.forEach(g=>{const r=S.runs.find(x=>x.id===g.runId),w=gw(g.type)[2],s=cut(r,g.at-w/2,g.at+w/2);L.polyline(s,{color:g.id===sel?'#1c7ed6':'#000',weight:16,interactive:false}).addTo(gB);L.polyline(s,{color:'#ff922b',weight:9,interactive:false}).addTo(gB);L.marker(at(r,g.at),{interactive:false,icon:icon('<span class="lb g" style="margin-top:24px">'+gw(g.type)[1]+'</span>')}).addTo(gB)});
+let busy=false;
+async function go1(key){if(busy)return;busy=true;const b=$('adr').querySelector('.go');b.disabled=true;b.textContent='Looking…';$('hErr').hidden=true;
+  try{await find($('q').value.trim(),key);$('home').hidden=true;$('tool').hidden=false;start()}catch(x){$('hErr').textContent=/^(We|That)/.test(x.message)?x.message:'The map did not load. Check your connection and try again.';$('hErr').hidden=false}busy=false;b.disabled=false;b.textContent='Find my yard'}
+$('adr').onsubmit=e=>{e.preventDefault();sugN++;clearTimeout(sugT);sug=[];showSug();$('q').blur();go1()};
+function start(){if(!map){map=L.map('map',{maxZoom:22,doubleClickZoom:false,zoomControl:false});L.control.zoom({position:'topright'}).addTo(map);
+    L.tileLayer(TILES,{maxNativeZoom:19,maxZoom:22,attribution:'Imagery © Esri · Property lines © Indiana GIO'}).addTo(map);gA=L.layerGroup().addTo(map);gB=L.layerGroup().addTo(map);gC=L.layerGroup().addTo(map);map.on('click',tap);new ResizeObserver(()=>{map.invalidateSize({pan:false});if(S.step===2)paint3()}).observe($('mw'))}
+  reset();S.step=1;side();view();draw()}
+function reset(){S.runs=[];S.gates=[];cur=sel=dot=null;hist=[];mode='spot';if(S.pic){URL.revokeObjectURL(S.pic);S.pic=null}S.yard=null}
+function view(){map.invalidateSize();gA.clearLayers();if(S.parcel){const l=L.geoJSON(S.parcel,{interactive:false,style:{color:'#ffd43b',weight:2.5,fillOpacity:0}}).addTo(gA);map.fitBounds(l.getBounds(),{padding:[20,20],maxZoom:21,animate:false})}else map.setView(S.ll,20)}
+const fit=()=>{if(lines())map.fitBounds(S.runs.flatMap(r=>r.pts),{paddingTopLeft:[44,84],paddingBottomRight:[44,150],maxZoom:21})};
+function draw(){gB.clearLayers();gC.clearLayers();const ed=S.step===1,c=mat(S.mat)[4];
+  S.runs.forEach(r=>{if(r.pts.length>1){L.polyline(r.pts,{color:/f4f4|d6c7|b4b9/.test(c)?'#111':'#fff',weight:11,opacity:.9,interactive:false}).addTo(gB);L.polyline(r.pts,{color:c,weight:6,interactive:false}).addTo(gB);
+      r.pts.slice(1).forEach((p,i)=>L.marker([(p[0]+r.pts[i][0])/2,(p[1]+r.pts[i][1])/2],{interactive:false,icon:icon('<span class="lb">'+Math.round(d(r.pts[i],p))+' ft</span>')}).addTo(gB))}
+    if(ed)r.pts.forEach((p,i)=>{const id=r.id+i,m=L.marker(p,{draggable:true,autoPan:true,bubblingMouseEvents:false,zIndexOffset:500,icon:icon('<div class="vx'+(dot===id?' s':'')+'"></div>')}).addTo(gC);
+      m.on('dragstart',()=>{snap();dot=sel=null});m.on('drag',e=>{const q=e.target.getLatLng();r.pts[i]=[q.lat,q.lng];S.gates.filter(g=>g.runId===r.id).forEach(clamp);lines2()});
+      m.on('dragend',()=>{r.pts[i]=snapTo(r.pts[i]);S.gates.filter(g=>g.runId===r.id).forEach(clamp);draw();side()});m.on('click',()=>{if(mode==='hand'&&cur){add(r.pts[i].slice());return}dot=dot===id?null:id;sel=null;draw()})})});
+  S.gates.forEach(g=>{const r=run(g.runId),w=gw(g.type)[3],s=cut(r,g.at-w/2,g.at+w/2);L.polyline(s,{color:'#111',weight:17,interactive:false}).addTo(gB);L.polyline(s,{color:'#ff922b',weight:11,interactive:false}).addTo(gB);
+    const m=L.marker(at(r,g.at),{draggable:ed,interactive:ed,bubblingMouseEvents:false,zIndexOffset:700,icon:icon('<span class="lb g'+(g.id===sel?' s':'')+'">Gate</span>')}).addTo(gC);
+    if(ed){m.on('click',()=>{sel=sel===g.id?null:g.id;dot=null;draw()});m.on('dragstart',()=>{snap();dot=null});m.on('dragend',e=>{const n=near(e.target.getLatLng());if(n){g.runId=n.r.id;g.at=n.at;clamp(g)}sel=g.id;draw();side()})}});
   bar()}
-function bar(){const b=$('bar'),ed=S.step===1,r=S.runs.find(x=>x.id===cur),g=S.gates.find(x=>x.id===sel);$('hint').hidden=!ed;if(!ed){b.innerHTML='';return}
-  $('hint').textContent=mode==='gate'?(g?'Pick the gate size':'Tap the fence where a gate goes'):r&&r.pts.length?'Tap the next corner':lines()?'Tap to start another line, or add a gate':'Tap where your fence starts';
-  b.innerHTML=(g?'<div class="gs">'+GATES.map(x=>'<button data-g="'+x[0]+'" class="'+(x[0]===g.type?'on':'')+'">'+x[1]+'</button>').join('')+'<button data-b="gx">Remove</button></div>':'')+'<div class="seg"><button data-b="fence" class="'+(mode==='fence'?'on':'')+'">Fence</button><button data-b="gate" class="'+(mode==='gate'?'on':'')+'"'+(lines()?'':' disabled')+'>Gate</button></div><button data-b="undo"'+(hist.length?'':' disabled')+'>Undo</button>'+(mode==='fence'&&r&&r.pts.length>1?'<button class="go" data-b="end">End line</button>':'')}
-const snap=()=>{if(S.pic){URL.revokeObjectURL(S.pic);S.pic=null}hist.push(JSON.stringify([S.runs,S.gates,cur]));if(hist.length>60)hist.shift()};
-const endLine=()=>{cur=null;S.runs=S.runs.filter(r=>r.pts.length>1)};
-function add(ll){let r=S.runs.find(x=>x.id===cur);const l=r&&r.pts[r.pts.length-1];if(l&&d(l,ll)<2)return;snap();if(!r){r={id:uid(),pts:[]};S.runs.push(r);cur=r.id}r.pts.push(ll);draw();side()}
-function tap(e){if(S.step!==1)return;const ll=[e.latlng.lat,e.latlng.lng];if(mode==='fence'){add(snapTo(ll));return}
-  const p=map.latLngToLayerPoint(e.latlng),h=S.gates.find(g=>map.latLngToLayerPoint(at(S.runs.find(r=>r.id===g.runId),g.at)).distanceTo(p)<28);if(h){sel=h.id;draw();return}
-  let b=null;S.runs.forEach(r=>{let a=0;for(let i=1;i<r.pts.length;i++){const A=map.latLngToLayerPoint(r.pts[i-1]),B=map.latLngToLayerPoint(r.pts[i]),c=L.LineUtil.closestPointOnSegment(p,A,B),px=c.distanceTo(p),q=map.layerPointToLatLng(c);if(!b||px<b.px)b={px,r,at:a+d(r.pts[i-1],[q.lat,q.lng])};a+=d(r.pts[i-1],r.pts[i])}});
-  if(!b||b.px>44)return;snap();const g={id:uid(),runId:b.r.id,type:'w4',at:b.at};clamp(g);S.gates.push(g);sel=g.id;draw();side()}
+// light redraw of just the lines while a dot is being dragged
+function lines2(){gB.clearLayers();const c=mat(S.mat)[4];S.runs.forEach(r=>{if(r.pts.length<2)return;L.polyline(r.pts,{color:/f4f4|d6c7|b4b9/.test(c)?'#111':'#fff',weight:11,opacity:.9,interactive:false}).addTo(gB);L.polyline(r.pts,{color:c,weight:6,interactive:false}).addTo(gB);r.pts.slice(1).forEach((p,i)=>L.marker([(p[0]+r.pts[i][0])/2,(p[1]+r.pts[i][1])/2],{interactive:false,icon:icon('<span class="lb">'+Math.round(d(r.pts[i],p))+' ft</span>')}).addTo(gB))})}
+function bar(){const b=$('bar'),g=S.gates.find(x=>x.id===sel);$('hint').hidden=S.step>2;b.hidden=S.step>1;if(S.step===2){$('hint').textContent='Drag to look around';return}if(S.step>2)return;
+  $('hint').textContent=mode==='spot'?'Tap the middle of your back yard':mode==='hand'?(cur?'Tap the next corner':'Tap where your fence starts'):g?'Pick a size, or drag the gate to move it':dot?'Drag to move this corner':'Drag the dots to fit your yard';
+  b.innerHTML=mode==='spot'?'<button data-b="hand">Draw it myself</button>':mode==='hand'?'<button data-b="undo"'+(hist.length?'':' disabled')+'>Undo</button>'+(cur&&run(cur)&&run(cur).pts.length>1?'<button class="go" data-b="done">Done drawing</button>':'<button data-b="over">Back</button>'):
+   (g?'<div class="gs">'+GATES.map(x=>'<button data-g="'+x[0]+'" class="'+(x[0]===g.type?'on':'')+'">'+x[1]+'<small>'+x[2]+'</small></button>').join('')+'<button data-b="gx">Remove<small>gate</small></button></div>':'')+(dot?'<button data-b="dx">Remove corner</button>':'<button class="gate" data-b="gate">+ Add a gate</button>')+'<button data-b="undo"'+(hist.length?'':' disabled')+'>Undo</button><button data-b="over">Start over</button>'}
+const snap=()=>{if(S.pic){URL.revokeObjectURL(S.pic);S.pic=null}S.yard=null;hist.push(JSON.stringify([S.runs,S.gates,cur,mode]));if(hist.length>60)hist.shift()};
+function add(ll){let r=run(cur);const l=r&&r.pts[r.pts.length-1];if(l&&d(l,ll)<2)return;snap();if(!r){r={id:uid(),pts:[]};S.runs.push(r);cur=r.id}r.pts.push(ll);draw();side()}
+function tap(e){if(S.step!==1)return;const ll=[e.latlng.lat,e.latlng.lng];
+  if(mode==='hand'){add(snapTo(ll));return}
+  if(mode==='spot'){snap();S.runs=[{id:uid(),pts:backyard(ll)}];S.gates=[];mode='edit';draw();side();setTimeout(fit,60);return}
+  if(sel||dot){sel=dot=null;draw();return}
+  // tap the fence itself to add a corner there
+  const n=near(e.latlng);if(n&&n.px<18){snap();n.r.pts.splice(n.i,0,n.ll);dot=n.r.id+n.i;draw();side()}}
+function addGate(){const segs=[];S.runs.forEach(r=>{let a=0;for(let i=1;i<r.pts.length;i++){const l=d(r.pts[i-1],r.pts[i]);segs.push({r,l,mid:a+l/2,end:i===1||i===r.pts.length-1,used:S.gates.some(g=>g.runId===r.id&&g.at>a&&g.at<a+l)});a+=l}});
+  // beside the house first, then wherever there is room
+  const s=segs.find(x=>x.end&&!x.used&&x.l>=6&&x.r.pts.length>3)||segs.slice().sort((a,b)=>(a.used-b.used)||b.l-a.l)[0];if(!s)return;snap();const g={id:uid(),runId:s.r.id,type:'w4',at:s.mid+(s.used?8:0)};clamp(g);S.gates.push(g);sel=g.id;dot=null;draw();side()}
 $('bar').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.b,g=S.gates.find(x=>x.id===sel);
-  if(b.dataset.g){snap();g.type=b.dataset.g;clamp(g)}else if(a==='fence'){mode='fence';sel=null}else if(a==='gate'){endLine();mode='gate';sel=null}else if(a==='end')endLine();
-  else if(a==='gx'){snap();S.gates=S.gates.filter(x=>x!==g);sel=null}else if(a==='undo'){[S.runs,S.gates,cur]=JSON.parse(hist.pop());sel=null;if(!lines())mode='fence'}draw();side()};
+  if(b.dataset.g){snap();g.type=b.dataset.g;clamp(g)}else if(a==='gate'){addGate();return}else if(a==='hand'){mode='hand';cur=null}
+  else if(a==='done'){cur=null;S.runs=S.runs.filter(r=>r.pts.length>1);mode='edit'}
+  else if(a==='over'){reset();view()}
+  else if(a==='gx'){snap();S.gates=S.gates.filter(x=>x!==g);sel=null}
+  else if(a==='dx'){const r=S.runs.find(r=>r.pts.some((p,i)=>r.id+i===dot));if(r&&r.pts.length>2){snap();r.pts.splice(r.pts.findIndex((p,i)=>r.id+i===dot),1);S.gates.filter(x=>x.runId===r.id).forEach(clamp)}dot=null}
+  else if(a==='undo'){[S.runs,S.gates,cur,mode]=JSON.parse(hist.pop());sel=dot=null}draw();side()};
+// ---- instant 3D
+let yaw=0,zoom=1,sat=null,satKey='',raf=0;
+const plan=()=>YardView.planFrom(S.runs,S.gates,t=>gw(t)[3]);
+async function loadSat(){const o=S.runs.find(r=>r.pts.length>1).pts[0],all=S.runs.flatMap(r=>r.pts),key=JSON.stringify(all);if(key===satKey)return;const la=all.map(p=>p[0]),lo=all.map(p=>p[1]),span=Math.max(d([Math.min(...la),lo[0]],[Math.max(...la),lo[0]]),d([la[0],Math.min(...lo)],[la[0],Math.max(...lo)])),m=Math.max(70,span*1.1)/364812.7;
+  let z=19;const px=(p,z)=>{const n=256*2**z,s=Math.sin(p[0]*Math.PI/180);return[(p[1]+180)/360*n,(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n]};let a,b;for(;;){a=px([Math.max(...la)+m,Math.min(...lo)-m*1.33],z);b=px([Math.min(...la)-m,Math.max(...lo)+m*1.33],z);if(Math.max(b[0]-a[0],b[1]-a[1])<1500||z<15)break;z--}
+  const x0=Math.floor(a[0]/256),y0=Math.floor(a[1]/256),x1=Math.floor(b[0]/256),y1=Math.floor(b[1]/256),c=document.createElement('canvas');c.width=(x1-x0+1)*256;c.height=(y1-y0+1)*256;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#70805a';x.fillRect(0,0,c.width,c.height);const js=[];
+  for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++)js.push(new Promise(r=>{const g=new Image();g.crossOrigin='anonymous';g.onload=()=>{x.drawImage(g,(i-x0)*256,(j-y0)*256);r()};g.onerror=r;g.src=TILES.replace('{z}',z).replace('{y}',j).replace('{x}',i);setTimeout(r,9000)}));
+  await Promise.all(js);const p=px(o,z),q=px([o[0],o[1]+.001],z);try{sat={d:x.getImageData(0,0,c.width,c.height),ox:p[0]-x0*256,oy:p[1]-y0*256,s:(q[0]-p[0])/(.001*364812.7*Math.cos(o[0]*Math.PI/180))};satKey=key}catch(e){sat=null}}
+function paint3(fast){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const c=$('v3'),r=$('mw').getBoundingClientRect();if(S.step!==2||!r.width||!lines())return;const k=fast?.6:Math.min(2,devicePixelRatio||1),W=Math.round(Math.min(1500,r.width*k)),H=Math.round(W*r.height/r.width);if(c.width!==W||c.height!==H){c.width=W;c.height=H}YardView.scene(c.getContext('2d'),W,H,{plan:plan(),sat,yaw,zoom,style:S.mat,h:S.h})})}
+{const c=$('v3'),P=new Map();let pd=0,end=0;c.onpointerdown=e=>{P.set(e.pointerId,[e.clientX,e.clientY]);try{c.setPointerCapture(e.pointerId)}catch(x){}};
+  c.onpointermove=e=>{const p=P.get(e.pointerId);if(!p)return;if(P.size===1)yaw-=(e.clientX-p[0])*.008;P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===2){const [a,b]=[...P.values()],q=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zoom=Math.max(.35,Math.min(1.7,zoom*pd/q));pd=q}paint3(true);clearTimeout(end);end=setTimeout(()=>paint3(),160)};
+  c.onpointerup=c.onpointercancel=e=>{P.delete(e.pointerId);pd=0;setTimeout(()=>paint3(),20)};c.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.35,Math.min(1.7,zoom*(e.deltaY>0?1.1:.9)));paint3(true);clearTimeout(end);end=setTimeout(()=>paint3(),160)},{passive:false})}
+// first look comes from the house, toward the back yard
+function firstYaw(){const p=plan().runs[0].pts,m=p.reduce((a,q)=>[a[0]+q[0]/p.length,a[1]+q[1]/p.length],[0,0]),a=p[0],b=p[p.length-1],f=[(a[0]+b[0])/2,(a[1]+b[1])/2];yaw=Math.hypot(m[0]-f[0],m[1]-f[1])>3?Math.atan2(m[0]-f[0],m[1]-f[1])+.35:.35;zoom=1}
 // ---- side panel
-const MATS=[['cedar','Cedar',[6]],['whitevinyl','White vinyl',[6]],['grainvinyl','Cedar-look vinyl',[6]],['aluminum','Black aluminum',[4,5]],['blackchain','Black chain link',[4,5]],['chain','Galvanized chain link',[4,5]]];
-function side(){const n=total(),g=S.gates.length;let h='';$('tool').className=S.step>1?'form':'';
-  const nums='<div class="big"><div>Fence<b>'+n+" ft</b></div><div>Gates<b>"+g+'</b></div></div>';
-  if(S.step===1)h='<h2>Draw it</h2><p class="sub">'+esc(S.address)+'</p>'+nums+'<div class="rw"><button data-s="home">Back</button><button class="go" data-s="2"'+(lines()?'':' disabled')+'>Next: pick a fence</button></div><p class="fine">Footage is approximate. Yellow property lines come from county records and are not a survey. We measure on site before anything is built.</p>';
-  if(S.step===2){h='<h2>Pick a fence</h2><p class="sub">Not sure? Skip it. We can bring options.</p><div class="mats">'+MATS.map(m=>'<button data-m="'+m[0]+'" aria-pressed="'+(S.mat===m[0])+'" class="'+(S.mat===m[0]?'on':'')+'"><canvas data-c="'+m[0]+'" width="380" height="168"></canvas><span>'+m[1]+'<small>'+m[2].join(' or ')+' ft tall</small></span></button>').join('')+'</div>';
-    const m=MATS.find(x=>x[0]===S.mat);if(m&&m[2].length>1)h+='<label>Height</label><div class="rw" style="margin-top:4px">'+m[2].map(v=>'<button data-h="'+v+'" class="'+(S.h===v?'on':'')+'">'+v+' ft</button>').join('')+'</div>';
-    h+=(S.pic?'<img class="yd" alt="Your fence drawn on a photo of your yard" src="'+S.pic+'">':'')+'<div class="rw"><button data-s="yard" style="flex:1">'+(S.pic?'Change the yard picture':'See it in a photo of your yard')+'</button></div>'+(S.pic?'<p class="fine">Your photo stays on this device. It is not sent to us.</p>':'')+'<div class="rw"><button data-s="1">Back</button><button class="go" data-s="3">Next: send it</button></div>'}
-  if(S.step===3){const v=k=>esc(S.f[k]||'');h='<h2>Send it to Fence Panda</h2><p class="sub">About '+n+' ft of fence, '+g+' gate'+(g===1?'':'s')+(S.mat?', '+esc(MATS.find(x=>x[0]===S.mat)[1].toLowerCase()):'')+'. We will reach out to set up your estimate.</p><form id="lf"><label for="name">Name</label><input id="name" autocomplete="name" maxlength="100" value="'+v('name')+'"><label for="phone">Phone</label><input id="phone" type="tel" autocomplete="tel" maxlength="20" value="'+v('phone')+'"><label for="email">Email</label><input id="email" type="email" autocomplete="email" maxlength="200" value="'+v('email')+'"><label for="timeline">When do you want it?</label><select id="timeline">'+['As soon as possible','1 to 3 months','More than 3 months','Just looking'].map(t=>'<option'+(S.f.timeline===t?' selected':'')+'>'+t+'</option>').join('')+'</select><label for="note">Anything we should know?</label><textarea id="note" rows="2" maxlength="600" placeholder="Optional">'+v('note')+'</textarea><div class="hp" aria-hidden="true"><input id="website" tabindex="-1" autocomplete="off" aria-label="Leave this empty"></div>'+(err?'<div class="er" role="alert">'+esc(err)+'</div>':'')+'<div class="rw"><button type="button" data-s="2">Back</button><button class="go"'+(sending?' disabled':'')+'>'+(sending?'Sending…':'Send my fence')+'</button></div><p class="fine">'+CONSENT+'</p></form>'}
-  $('side').innerHTML=h;$('side').querySelectorAll('canvas').forEach(c=>{const x=c.getContext('2d'),W=c.width,H=c.height;const m=MATS.find(q=>q[0]===c.dataset.c);x.fillStyle='#cfe0ea';x.fillRect(0,0,W,H*.52);x.fillStyle='#7a9d5c';x.fillRect(0,H*.52,W,H*.48);YardView.sample(x,W,H,m[0],m[2][0])})}
-function go(n){if(n>1){endLine();sel=null}S.step=n;err='';draw();side();$('side').scrollTop=0;scrollTo(0,0);setTimeout(()=>{map.invalidateSize();if(n>1)view()},0)}
+const dots=()=>'<ol class="st" aria-label="Step '+S.step+' of 3">'+[1,2,3].map(i=>'<li class="'+(i<=S.step?'on':'')+'"></li>').join('')+'</ol>';
+function side(){const n=total(),g=S.gates.length,m=mat(S.mat);let h=dots();$('tool').className=S.step===3?'form':'';$('v3').hidden=S.step!==2;$('map').hidden=S.step===2;
+  if(S.step===1){const has=lines()&&mode!=='hand'||lines()&&!cur;h+='<h2>'+(mode==='spot'?'Where is your back yard?':'Does this look right?')+'</h2>'+(mode==='spot'?'<p class="sub">Tap it on the map and we will put a fence around it. You can change it after.</p>':'<p class="sum"><b>'+n+' ft</b> of fence, <b>'+g+'</b> gate'+(g===1?'':'s')+'</p>')+'<div class="rw"><button data-s="home">Back</button><button class="go" data-s="2"'+(has?'':' disabled')+'>Next: see it in 3D</button></div>'+(mode==='spot'?'':'<p class="fine">Yellow lines come from county records and are not a survey. We measure on site before anything is built.</p>')}
+  if(S.step===2){h+='<h2>Pick your fence</h2>';h+='<div class="grp"><div>'+MATS.map(q=>'<button data-m="'+q[0]+'" aria-pressed="'+(q[0]===S.mat)+'" class="sw'+(q[0]===S.mat?' on':'')+'"><i style="background:'+q[4]+'"></i>'+q[2]+'</button>').join('')+'</div></div>';
+    if(m[3].length>1)h+='<div class="grp"><span>Height</span><div>'+m[3].map(v=>'<button data-h="'+v+'" class="sw'+(S.h===v?' on':'')+'">'+v+' ft</button>').join('')+'</div></div>';
+    h+='<div class="rw"><button data-s="1">Back</button><button class="go" data-s="3">Next: get my estimate</button></div>'+(S.pic?'<img class="yd" alt="Your fence on a photo of your yard" src="'+S.pic+'">':'')+'<button class="link" data-s="yard">'+(S.pic?'Change the photo':'Try it on a photo of my yard')+'</button><p class="fine">Colors on a screen can look different. We confirm your color with you before we order.</p>'}
+  if(S.step===3){const v=k=>esc(S.f[k]||'');h+='<h2>How do we reach you?</h2><p class="sum"><b>'+n+' ft</b>, '+g+' gate'+(g===1?'':'s')+(S.picked?', '+esc(nice()):'')+'</p><form id="lf" novalidate><label for="name">Name</label><input id="name" autocomplete="name" maxlength="100" value="'+v('name')+'"><label for="phone">Phone</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" value="'+v('phone')+'"><label for="email">Email</label><input id="email" type="email" autocomplete="email" maxlength="200" value="'+v('email')+'"><div class="hp" aria-hidden="true"><input id="website" tabindex="-1" autocomplete="off" aria-label="Leave this empty"></div>'+(err?'<div class="er" role="alert">'+esc(err)+'</div>':'')+'<div class="rw"><button type="button" data-s="2">Back</button><button class="go"'+(sending?' disabled':'')+'>'+(sending?'Sending…':'Send my fence')+'</button></div><p class="fine">'+CONSENT+'</p></form>'}
+  $('side').innerHTML=h}
+const nice=()=>{const m=mat(S.mat);return m[2].toLowerCase()+', '+S.h+' ft tall'};
+function go(n){if(n>1){cur=null;sel=dot=null;S.runs=S.runs.filter(r=>r.pts.length>1);if(mode==='hand')mode='edit'}const was=S.step;S.step=n;err='';side();draw();$('side').scrollTop=0;scrollTo(0,0);
+  if(n===3)return;if(n===2){if(was===1)firstYaw();paint3();loadSat().then(()=>paint3())}else setTimeout(()=>{map.invalidateSize();fit()},0)}
 $('side').addEventListener('input',e=>{if(e.target.id&&e.target.id!=='website')S.f[e.target.id]=e.target.value});
 $('side').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const s=b.dataset.s;
-  if(b.dataset.m){const m=MATS.find(x=>x[0]===b.dataset.m);S.mat=S.mat===m[0]?null:m[0];S.h=S.mat?m[2][0]:null;const y=$('side').scrollTop;side();$('side').scrollTop=y}
-  else if(b.dataset.h){S.h=+b.dataset.h;side()}
+  if(b.dataset.m){const m=mat(b.dataset.m);S.mat=m[0];S.picked=true;if(!m[3].includes(S.h))S.h=m[3][0];const y=$('side').scrollTop;side();$('side').scrollTop=y;paint3()}
+  else if(b.dataset.h){S.h=+b.dataset.h;S.picked=true;const y=$('side').scrollTop;side();$('side').scrollTop=y;paint3()}
   else if(s==='home'){$('tool').hidden=true;$('home').hidden=false}
-  else if(s==='yard')YardView.open({photo:S.photo,state:S.yard||(S.mat?{style:S.mat,h:S.h}:null),plan:YardView.planFrom(S.runs,S.gates,t=>gw(t)[2]),saveText:'Use this',onSave:async(st,ph,pic)=>{S.yard=st;S.photo=ph;if(S.pic)URL.revokeObjectURL(S.pic);S.pic=URL.createObjectURL(pic);S.mat=st.style;S.h=st.h;side()}})
+  else if(s==='yard')YardView.open({photo:S.photo,state:S.yard||{style:S.mat,h:S.h},plan:plan(),saveText:'Use this',onSave:async(st,ph,pic)=>{S.yard=st;S.photo=ph;if(S.pic)URL.revokeObjectURL(S.pic);S.pic=URL.createObjectURL(pic);S.mat=st.style;S.h=st.h;S.picked=true;side();paint3()}})
   else if(s)go(+s)});
-$('side').addEventListener('submit',async e=>{e.preventDefault();if(sending)return;['name','phone','email','timeline','note'].forEach(k=>S.f[k]=$(k).value.trim());const hp=$('website').value,ph=S.f.phone.replace(/\D/g,'').replace(/^1(?=\d{10}$)/,'');
+$('side').addEventListener('submit',async e=>{e.preventDefault();if(sending)return;['name','phone','email'].forEach(k=>S.f[k]=$(k).value.trim());const hp=$('website').value,ph=S.f.phone.replace(/\D/g,'').replace(/^1(?=\d{10}$)/,'');
   err=S.f.name.length<2?'Add your name.':!/^[2-9]\d{9}$/.test(ph)?'Add a 10-digit phone number.':!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(S.f.email)?'Add a working email.':'';if(err){side();return}
-  sending=true;side();let r=null;const m=MATS.find(x=>x[0]===S.mat);
-  try{r=await fetch(API,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p:{...S.f,phone:ph,address:S.address,parcel:S.parcelId,lat:S.ll[0],lng:S.ll[1],material:m?m[1]:null,height:S.h,ft:total(),runs:S.runs,gates:S.gates,source,consent:CONSENT,website:hp,secs:Math.round((Date.now()-t0)/1000)}})}).then(x=>x.json())}catch(x){}
+  sending=true;side();let r=null;
+  try{r=await fetch(API,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p:{...S.f,phone:ph,address:S.address,parcel:S.parcelId,lat:S.ll[0],lng:S.ll[1],material:S.picked?LEADNAME[S.mat]:null,height:S.picked?S.h:null,ft:total(),runs:S.runs,gates:S.gates,source,consent:CONSENT,website:hp,secs:Math.round((Date.now()-t0)/1000)}})}).then(x=>x.json())}catch(x){}
   sending=false;
-  if(!r||!r.ok){err=r&&r.why==='phone'?'Check your phone number.':r&&r.why==='email'?'Check your email.':'That did not go through. Try again, or call us at (260) 330-7770.';side();return}
-  $('tool').hidden=true;$('ok').hidden=false;$('ok').innerHTML='<h1>Got it, '+esc(S.f.name.split(' ')[0])+'.</h1><p style="font-size:20px">Your drawing is with us: about '+total()+' ft of fence at '+esc(S.address)+'. We will reach out to set up your estimate.</p><p style="font-size:20px">Want to talk now? Call <a href="tel:+12603307770">(260) 330-7770</a>.</p>';scrollTo(0,0);
+  if(!r||!r.ok){err=r&&r.why==='phone'?'Check your phone number.':r&&r.why==='email'?'Check your email.':r&&r.why==='limit'?'We already have your drawing. Call us at (260) 330-7770 if you need to change it.':'That did not go through. Try again, or call us at (260) 330-7770.';side();return}
+  $('tool').hidden=true;$('ok').hidden=false;$('ok').innerHTML='<h1>Got it, '+esc(S.f.name.split(' ')[0])+'.</h1><p>We have your drawing: '+total()+' ft of fence at '+esc(S.address)+'. We will call or text you to set up your estimate.</p><p>Want to talk now? Call <a href="tel:+12603307770">(260) 330-7770</a>.</p>';scrollTo(0,0);
   // tells fencepanda.com the form was sent, so the Facebook pixel there can count it. No personal details.
   if(parent!==window)parent.postMessage({type:'fence-panda-sketch-sent'},'https://fencepanda.com')});
 }
