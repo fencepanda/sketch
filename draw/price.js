@@ -103,7 +103,7 @@ async function savePre(){const u=pre,i=info,id=lead;let p=null,over=u.d.ft>MAX;c
 const feet=(t,n)=>t.replace(/,?\s*(up to 100|100 to 200|200 to 300|over 300) ft.*$/i,'').replace(/,?\s*\d+ ft from your drawing$/,'')+', '+n+' ft from your drawing';
 // price screen: say which color, and be honest that the vinyl range is for white
 function priceNames(app){if(!app.querySelector('.mo,.tot'))return;const w=document.createTreeWalker(app,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(/White vinyl privacy|Wood-grain vinyl(?! \()/.test(n.data)&&!n.parentElement.closest('#fp-yard'))n.data=named(n.data);
-  if(chosen.v&&/White vinyl/i.test(info&&info.fence||'')&&!app.querySelector('.fp-white')&&app.querySelector('.mo')){const p=document.createElement('p');p.className='fp-white';p.textContent='This price is for white vinyl. '+COL.v.c[chosen.v][0]+' can cost more. We will give you that price at your free measure.';const t=[...app.querySelectorAll('.tot')].pop()||app.querySelector('.mo');t.after(p)}}
+  if(chosen.v&&/White vinyl/i.test(info&&info.fence||'')&&!app.querySelector('.fp-white')&&app.querySelector('.mo')){const p=document.createElement('p');p.className='fp-white';p.textContent='The vinyl price shown is for white. '+COL.v.c[chosen.v][0]+' can cost more, and we will give you that price at your free measure.';const t=[...app.querySelectorAll('.tot')].pop()||app.querySelector('.mo');t.after(p)}}
 let ov=null;
 function close(){if(!ov)return;ov.remove();ov=null;document.documentElement.style.overflow='';panel();const b=document.querySelector('#fp-yard .btn');if(b)b.focus()}
 let early=false;
