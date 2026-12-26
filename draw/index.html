@@ -105,7 +105,7 @@ h2{font-size:26px;line-height:1.1;font-weight:800;margin:0 0 4px}
 </main>
 <main id="tool" hidden><div id="mw"><div id="map"></div><canvas id="v3" aria-label="Your fence in 3D. Drag to look around." hidden></canvas><div id="hint" role="status"></div><div id="bar"></div></div><section id="side"></section></main>
 <main id="ok" hidden></main>
-<script src="../vendor/leaflet.js"></script><script src="../yard.js?v=9"></script>
+<script src="../vendor/leaflet.js"></script><script src="../yard.js?v=10"></script>
 <script>
 {
 // ---- settings
@@ -194,8 +194,11 @@ async function go1(key){if(busy)return;busy=true;const b=$('adr').querySelector(
 $('adr').onsubmit=e=>{e.preventDefault();sugN++;clearTimeout(sugT);sug=[];showSug();$('q').blur();go1()};
 function start(){if(!map){map=L.map('map',{maxZoom:22,doubleClickZoom:false,zoomControl:false});L.control.zoom({position:'topright'}).addTo(map);
     L.tileLayer(TILES,{maxNativeZoom:19,maxZoom:22,attribution:'Imagery © Esri · Property lines © Indiana GIO'}).addTo(map);gA=L.layerGroup().addTo(map);gB=L.layerGroup().addTo(map);gC=L.layerGroup().addTo(map);map.on('click',tap);new ResizeObserver(()=>{map.invalidateSize({pan:false});if(S.step===2)paint3()}).observe($('mw'))}
-  reset();S.step=1;side();view();draw()}
+  reset();S.step=1;side();view();draw();lotPhoto()}
 function reset(){warned=false;S.runs=[];S.gates=[];cur=sel=dot=null;hist=[];mode='spot';if(S.pic){URL.revokeObjectURL(S.pic);S.pic=null}S.yard=null}
+let shot=null;
+function lotPhoto(){if(shot){shot.remove();shot=null}const b=S.parcel?L.geoJSON(S.parcel).getBounds():L.latLng(S.ll).toBounds(70),c=b.getCenter(),cs=Math.cos(c.lat*Math.PI/180),h=Math.min(130,Math.max(35,Math.max(b.getEast()-b.getWest(),(b.getNorth()-b.getSouth())/cs)*ME*cs/2+12))/cs,m=S.parcel&&h>=130/cs?[S.ll[1]*ME,MY(S.ll[0])]:[c.lng*ME,MY(c.lat)],q=[m[0]-h,m[1]-h,m[0]+h,m[1]+h],inv=y=>(2*Math.atan(Math.exp(y/6378137))-Math.PI/2)*180/Math.PI,u=stateUrl(q,2000,2000),id=S.address;
+  getImg(u,12000).then(g=>{if(id!==S.address)return;const v=document.createElement('canvas');v.width=v.height=20;const x=v.getContext('2d');x.drawImage(g,0,0,20,20);const p=x.getImageData(0,0,20,20).data;let e=0;for(let i=3;i<p.length;i+=4)if(p[i]<200)e++;if(e>60)return;shot=L.imageOverlay(u,[[inv(q[1]),q[0]/ME],[inv(q[3]),q[2]/ME]],{pane:'tilePane',zIndex:5,crossOrigin:true,attribution:'State of Indiana GIO'}).addTo(map)}).catch(()=>{})}
 function view(){map.invalidateSize();gA.clearLayers();if(S.parcel){const l=L.geoJSON(S.parcel,{interactive:false,style:{color:'#ffd43b',weight:2.5,fillOpacity:0}}).addTo(gA);map.fitBounds(l.getBounds(),{padding:[20,20],maxZoom:21,animate:false})}else map.setView(S.ll,20)}
 const fit=()=>{if(lines())map.fitBounds(S.runs.flatMap(r=>r.pts),{paddingTopLeft:[44,84],paddingBottomRight:[44,150],maxZoom:21})};
 function draw(){gB.clearLayers();gC.clearLayers();const ed=S.step===1,c=mat(S.mat)[4];
@@ -235,12 +238,27 @@ $('bar').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return
 // ---- instant 3D
 let yaw=0,zoom=1,sat=null,satKey='',raf=0;
 const plan=()=>YardView.planFrom(S.runs,S.gates,t=>gw(t)[3]);
-async function loadSat(){const o=S.runs.find(r=>r.pts.length>1).pts[0],all=S.runs.flatMap(r=>r.pts),key=JSON.stringify(all);if(key===satKey)return;const la=all.map(p=>p[0]),lo=all.map(p=>p[1]),span=Math.max(d([Math.min(...la),lo[0]],[Math.max(...la),lo[0]]),d([la[0],Math.min(...lo)],[la[0],Math.max(...lo)])),m=Math.max(150,span*1.9)/364812.7;
+// State of Indiana aerial photos: free, public domain, 3 to 6 inch detail. Outside Indiana, or if the state server is slow, the regular map photo is used.
+const STATE='https://di-ingov.img.arcgis.com/arcgis/rest/services/DynamicWebMercator/Indiana_Current_Imagery/ImageServer/exportImage?',ME=111319.4908,MY=la=>Math.log(Math.tan(Math.PI/4+la*Math.PI/360))*6378137;
+const stateUrl=(b,w,h)=>STATE+new URLSearchParams({bbox:b.join(','),bboxSR:3857,imageSR:3857,size:w+','+h,format:'jpgpng',interpolation:'RSP_BilinearInterpolation',f:'image'});
+const getImg=(u,ms)=>new Promise((ok,no)=>{const g=new Image(),t=setTimeout(()=>{g.src='';no(new Error('slow'))},ms);g.crossOrigin='anonymous';g.onload=()=>{clearTimeout(t);ok(g)};g.onerror=()=>{clearTimeout(t);no(new Error('photo'))};g.src=u});
+// one photo covering the yard plus "m" feet around it
+async function stateSat(all,o,m,maxPx,ftPx){const la=all.map(p=>p[0]),lo=all.map(p=>p[1]),c=Math.cos(o[0]*Math.PI/180),M=m*.3048/c,b=[Math.min(...lo)*ME-M,MY(Math.min(...la))-M,Math.max(...lo)*ME+M,MY(Math.max(...la))+M],W=b[2]-b[0],H=b[3]-b[1],k=Math.min(maxPx/Math.max(W,H),c/(ftPx*.3048)),w=Math.round(W*k),h=Math.round(H*k);
+  const g=await getImg(stateUrl(b,w,h),9000),cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(g,0,0,w,h);const d=x.getImageData(0,0,w,h);let e=0,n=0;for(let i=3;i<d.data.length;i+=4*503){n++;if(d.data[i]<200||d.data[i-1]+d.data[i-2]+d.data[i-3]<6)e++}if(e/n>.2)throw new Error('no state photo here');
+  return{d,cv,ox:(o[1]*ME-b[0])*k,oy:(b[3]-MY(o[0]))*k,s:ME*k/(364812.7*c)}}
+const halve=l=>{const w=l.d.width>>1,h=l.d.height>>1,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(l.cv,0,0,w,h);return{d:x.getImageData(0,0,w,h),cv:c,ox:l.ox*w/l.d.width,oy:l.oy*h/l.d.height,s:l.s*w/l.d.width}};
+async function loadSat(){const all=S.runs.flatMap(r=>r.pts),key=JSON.stringify(all);if(key===satKey)return;const o=S.runs.find(r=>r.pts.length>1).pts[0],la=all.map(p=>p[0]),lo=all.map(p=>p[1]),span=Math.max(d([Math.min(...la),lo[0]],[Math.max(...la),lo[0]]),d([la[0],Math.min(...lo)],[la[0],Math.max(...lo)]));
+  const small=matchMedia('(max-width:860px)').matches;let sharp=null;
+  const st=Promise.all([stateSat(all,o,Math.max(60,span*.7),small?2000:2800,.25),stateSat(all,o,Math.max(220,span*2.6),1200,.25)]).then(([a,b])=>{const h=halve(a);sharp=[a,h,b].map(({d,ox,oy,s})=>({d,ox,oy,s}));if(key===JSON.stringify(S.runs.flatMap(r=>r.pts))){sat=sharp;satKey=key;paint3()}});
+  // show the regular photo only if the sharp one takes a while or is not there
+  try{await Promise.race([st,new Promise((x,no)=>setTimeout(()=>no(new Error('slow')),2500))]);return}catch(e){st.catch(()=>{})}
+  if(!sharp){await esriSat(()=>!sharp)}}
+async function esriSat(still){const o=S.runs.find(r=>r.pts.length>1).pts[0],all=S.runs.flatMap(r=>r.pts),key=JSON.stringify(all);const la=all.map(p=>p[0]),lo=all.map(p=>p[1]),span=Math.max(d([Math.min(...la),lo[0]],[Math.max(...la),lo[0]]),d([la[0],Math.min(...lo)],[la[0],Math.max(...lo)])),m=Math.max(150,span*1.9)/364812.7;
   let z=19;const px=(p,z)=>{const n=256*2**z,s=Math.sin(p[0]*Math.PI/180);return[(p[1]+180)/360*n,(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n]};let a,b;for(;;){a=px([Math.max(...la)+m,Math.min(...lo)-m*1.33],z);b=px([Math.min(...la)-m,Math.max(...lo)+m*1.33],z);if(Math.max(b[0]-a[0],b[1]-a[1])<1500||z<15)break;z--}
   const x0=Math.floor(a[0]/256),y0=Math.floor(a[1]/256),x1=Math.floor(b[0]/256),y1=Math.floor(b[1]/256),c=document.createElement('canvas');c.width=(x1-x0+1)*256;c.height=(y1-y0+1)*256;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#70805a';x.fillRect(0,0,c.width,c.height);const js=[];
   for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++)js.push(new Promise(r=>{const g=new Image();g.crossOrigin='anonymous';g.onload=()=>{x.drawImage(g,(i-x0)*256,(j-y0)*256);r()};g.onerror=r;g.src=TILES.replace('{z}',z).replace('{y}',j).replace('{x}',i);setTimeout(r,9000)}));
-  await Promise.all(js);const p=px(o,z),q=px([o[0],o[1]+.001],z);try{sat={d:x.getImageData(0,0,c.width,c.height),ox:p[0]-x0*256,oy:p[1]-y0*256,s:(q[0]-p[0])/(.001*364812.7*Math.cos(o[0]*Math.PI/180))};satKey=key}catch(e){sat=null}}
-function paint3(fast){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const c=$('v3'),r=$('mw').getBoundingClientRect();if(S.step!==2||!r.width||!lines())return;const k=fast?.6:Math.min(2,devicePixelRatio||1),W=Math.round(Math.min(1500,r.width*k)),H=Math.round(W*r.height/r.width);if(c.width!==W||c.height!==H){c.width=W;c.height=H}YardView.scene(c.getContext('2d'),W,H,{plan:plan(),sat,yaw,zoom,style:S.mat,h:S.h})})}
+  await Promise.all(js);if(!still())return;const p=px(o,z),q=px([o[0],o[1]+.001],z);try{sat={d:x.getImageData(0,0,c.width,c.height),ox:p[0]-x0*256,oy:p[1]-y0*256,s:(q[0]-p[0])/(.001*364812.7*Math.cos(o[0]*Math.PI/180))};satKey=key}catch(e){if(still())sat=null}}
+function paint3(fast){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const c=$('v3'),r=$('mw').getBoundingClientRect();if(S.step!==2||!r.width||!lines())return;const k=fast?.6:Math.min(2,devicePixelRatio||1),W=Math.round(Math.min(fast?1000:2200,r.width*k)),H=Math.round(W*r.height/r.width);if(c.width!==W||c.height!==H){c.width=W;c.height=H}YardView.scene(c.getContext('2d'),W,H,{plan:plan(),sat,yaw,zoom,style:S.mat,h:S.h})})}
 {const c=$('v3'),P=new Map();let pd=0,end=0;c.onpointerdown=e=>{P.set(e.pointerId,[e.clientX,e.clientY]);try{c.setPointerCapture(e.pointerId)}catch(x){}};
   c.onpointermove=e=>{const p=P.get(e.pointerId);if(!p)return;if(P.size===1)yaw-=(e.clientX-p[0])*.008;P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===2){const [a,b]=[...P.values()],q=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zoom=Math.max(.35,Math.min(1.7,zoom*pd/q));pd=q}paint3(true);clearTimeout(end);end=setTimeout(()=>paint3(),160)};
   c.onpointerup=c.onpointercancel=e=>{P.delete(e.pointerId);pd=0;setTimeout(()=>paint3(),20)};c.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.35,Math.min(1.7,zoom*(e.deltaY>0?1.1:.9)));paint3(true);clearTimeout(end);end=setTimeout(()=>paint3(),160)},{passive:false})}
