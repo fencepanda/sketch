@@ -6,10 +6,13 @@ const EYE=5.2,R2=Math.PI/180;
 const STYLES=[
  {id:'cedar',name:'Cedar',hs:[6],kind:'board',c:[178,126,80],gap:8},
  {id:'whitevinyl',name:'White vinyl',hs:[6],kind:'vinyl',c:[222,223,221],gap:8},
- {id:'tanvinyl',name:'Tan vinyl',hs:[6],kind:'vinyl',c:[214,199,170],gap:8},
- {id:'adobevinyl',name:'Adobe vinyl',hs:[6],kind:'vinyl',c:[180,158,130],gap:8},
- {id:'grayvinyl',name:'Gray vinyl',hs:[6],kind:'vinyl',c:[142,145,147],gap:8},
- {id:'grainvinyl',name:'Mocha walnut vinyl',hs:[6],kind:'vinyl',c:[118,84,62],grain:1,gap:8},
+ // Homeland Vinyl colors, read from their printed color chart
+ {id:'adobevinyl',name:'Adobe vinyl',hs:[6],kind:'vinyl',c:[158,144,108],gap:8},
+ {id:'darkgrayvinyl',name:'Dark gray vinyl',hs:[6],kind:'vinyl',c:[98,101,101],gap:8},
+ {id:'grainvinyl',name:'Mocha walnut vinyl',hs:[6],kind:'vinyl',c:[121,86,66],grain:1,gap:8},
+ {id:'aspenvinyl',name:'Aspen latte vinyl',hs:[6],kind:'vinyl',c:[192,183,176],grain:1,gap:8},
+ {id:'teakvinyl',name:'Green teak vinyl',hs:[6],kind:'vinyl',c:[117,100,78],grain:1,gap:8},
+ {id:'chaivinyl',name:'Chai gray vinyl',hs:[6],kind:'vinyl',c:[150,146,148],grain:1,gap:8},
  {id:'aluminum',name:'Black aluminum',hs:[4,5],kind:'rail',c:[30,31,33],gap:6},
  {id:'blackchain',name:'Black chain link',hs:[4,5],kind:'mesh',c:[32,33,35],gap:10},
  {id:'chain',name:'Galvanized chain link',hs:[4,5],kind:'mesh',c:[172,177,181],gap:10}];
@@ -78,7 +81,7 @@ function render(x,W,H,o){
         if(!front)rails(.055);
         if(gate){const n=front?.055:.19;if(!front)seg3(at(d0+.15,.75,n),at(d1-.15,h-.75,n),.28,col(lit*.8))}}
       if(s.kind==='vinyl'){const T=.07,m=Math.max(1,Math.round(l/.94));poly([at(d0,lo+.1,T),at(d1,lo+.1,T),at(d1,h-.1,T),at(d0,h-.1,T)],col(lit*.97));
-        for(let i=0;i<m;i++){const p=d0+l*i/m,q=d0+l*(i+1)/m;if(s.grain)poly([at(p,lo+.1,T),at(q,lo+.1,T),at(q,h-.1,T),at(p,h-.1,T)],col(lit*(.93+.12*rnd(i+sd))));if(i)seg3(at(p,lo+.1,T),at(p,h-.1,T),.03,col(lit*.76,.8))}
+        for(let i=0;i<m;i++){const p=d0+l*i/m,q=d0+l*(i+1)/m;if(s.grain)poly([at(p,lo+.1,T),at(q,lo+.1,T),at(q,h-.1,T),at(p,h-.1,T)],col(lit*(.93+.12*rnd(i+sd))));if(s.grain&&.94*k.f/Math.max(1,dist((p+q)/2))>11)for(let z=0;z<4;z++){const e=p+(q-p)*(.1+.8*rnd(i*11+z*3+sd)),w=.03*(rnd(i+z*5)-.5);seg3(at(e,lo+.15,T+.005),at(e+w,h-.15,T+.005),.02+.03*rnd(z+i*2+sd),col(lit*(z%2?.72:1.16),.38))}if(i)seg3(at(p,lo+.1,T),at(p,h-.1,T),.03,col(lit*.76,.8))}
         box(d0,d1,lo,lo+.46,-.08,.13,1);box(d0,d1,h-.46,h,-.08,.13,1.02);seg3(at(d0,h-.48,.1),at(d1,h-.48,.1),.05,'rgba(0,0,0,.22)')
         if(gate){box(d0,d0+.3,lo,h,-.08,.14,1.01);box(d1-.3,d1,lo,h,-.08,.14,1.01)}}
       if(s.kind==='rail'){const m=Math.max(1,Math.round(l/.37));for(let i=1;i<m;i++){const p=d0+l*i/m;box(p-.026,p+.026,lo+.08,h-.04,-.026,.026,1.05)}[lo+.35,h-.62,h-.05].forEach(v=>box(d0,d1,v-.05,v+.05,-.045,.045,1.2));if(gate){box(d0,d0+.12,lo,h,-.05,.05,1.2);box(d1-.12,d1,lo,h,-.05,.05,1.2)}}
