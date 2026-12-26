@@ -105,7 +105,7 @@ h2{font-size:26px;line-height:1.1;font-weight:800;margin:0 0 4px}
 </main>
 <main id="tool" hidden><div id="mw"><div id="map"></div><canvas id="v3" aria-label="Your fence in 3D. Drag to look around." hidden></canvas><div id="hint" role="status"></div><div id="bar"></div></div><section id="side"></section></main>
 <main id="ok" hidden></main>
-<script src="../vendor/leaflet.js"></script><script src="../yard.js?v=10"></script>
+<script src="../vendor/leaflet.js"></script><script src="../yard.js?v=11"></script>
 <script>
 {
 // ---- settings
@@ -190,7 +190,7 @@ async function find(q,key){const p={SingleLine:q,f:'json',maxLocations:1,locatio
   setRing(S.parcel)}
 let busy=false;
 async function go1(key){if(busy)return;busy=true;const b=$('adr').querySelector('.go');b.disabled=true;b.textContent='Looking…';$('hErr').hidden=true;
-  try{await find($('q').value.trim(),key);$('home').hidden=true;$('tool').hidden=false;start()}catch(x){$('hErr').textContent=/^(We|That)/.test(x.message)?x.message:'The map did not load. Check your connection and try again.';$('hErr').hidden=false}busy=false;b.disabled=false;b.textContent='Find my yard'}
+  try{await find($('q').value.trim(),key);$('home').hidden=true;$('tool').hidden=false;if(from)parent.postMessage({type:'fence-panda-address',address:S.address},SITE);start()}catch(x){$('hErr').textContent=/^(We|That)/.test(x.message)?x.message:'The map did not load. Check your connection and try again.';$('hErr').hidden=false}busy=false;b.disabled=false;b.textContent='Find my yard'}
 $('adr').onsubmit=e=>{e.preventDefault();sugN++;clearTimeout(sugT);sug=[];showSug();$('q').blur();go1()};
 function start(){if(!map){map=L.map('map',{maxZoom:22,doubleClickZoom:false,zoomControl:false});L.control.zoom({position:'topright'}).addTo(map);
     L.tileLayer(TILES,{maxNativeZoom:19,maxZoom:22,attribution:'Imagery © Esri · Property lines © Indiana GIO'}).addTo(map);gA=L.layerGroup().addTo(map);gB=L.layerGroup().addTo(map);gC=L.layerGroup().addTo(map);map.on('click',tap);new ResizeObserver(()=>{map.invalidateSize({pan:false});if(S.step===2)paint3()}).observe($('mw'))}
@@ -245,6 +245,9 @@ const getImg=(u,ms)=>new Promise((ok,no)=>{const g=new Image(),t=setTimeout(()=>
 // one photo covering the yard plus "m" feet around it
 async function stateSat(all,o,m,maxPx,ftPx){const la=all.map(p=>p[0]),lo=all.map(p=>p[1]),c=Math.cos(o[0]*Math.PI/180),M=m*.3048/c,b=[Math.min(...lo)*ME-M,MY(Math.min(...la))-M,Math.max(...lo)*ME+M,MY(Math.max(...la))+M],W=b[2]-b[0],H=b[3]-b[1],k=Math.min(maxPx/Math.max(W,H),c/(ftPx*.3048)),w=Math.round(W*k),h=Math.round(H*k);
   const g=await getImg(stateUrl(b,w,h),9000),cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(g,0,0,w,h);const d=x.getImageData(0,0,w,h);let e=0,n=0;for(let i=3;i<d.data.length;i+=4*503){n++;if(d.data[i]<200||d.data[i-1]+d.data[i-2]+d.data[i-3]<6)e++}if(e/n>.2)throw new Error('no state photo here');
+  // the state flies in early spring, so lawns are gray-brown and hazy: add contrast and bring grass back to a summer green. Roofs, drives and walks are left alone.
+  const P=d.data;for(let i=0;i<P.length;i+=4){let R=(P[i]-118)*1.14+116,G=(P[i+1]-118)*1.14+117,B=(P[i+2]-118)*1.14+108;const l=R*.3+G*.59+B*.11,mx=Math.max(R,G,B),mn=Math.min(R,G,B),t=(l<140?1:l>180?0:(180-l)/40)*(l>55?1:l<30?0:(l-30)/25)*(B<=G+2?1:B>G+12?0:(G+12-B)/10)*(R<G+22?1:R>G+42?0:(G+42-R)/20)*(l>112&&B>G-7?.1:1)*.42;R+=(l*.86-R)*t;G+=(l*1.13-G)*t;B+=(l*.62-B)*t;P[i]=R;P[i+1]=G;P[i+2]=B}
+  x.putImageData(d,0,0);
   return{d,cv,ox:(o[1]*ME-b[0])*k,oy:(b[3]-MY(o[0]))*k,s:ME*k/(364812.7*c)}}
 const halve=l=>{const w=l.d.width>>1,h=l.d.height>>1,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(l.cv,0,0,w,h);return{d:x.getImageData(0,0,w,h),cv:c,ox:l.ox*w/l.d.width,oy:l.oy*h/l.d.height,s:l.s*w/l.d.width}};
 async function loadSat(){const all=S.runs.flatMap(r=>r.pts),key=JSON.stringify(all);if(key===satKey)return;const o=S.runs.find(r=>r.pts.length>1).pts[0],la=all.map(p=>p[0]),lo=all.map(p=>p[1]),span=Math.max(d([Math.min(...la),lo[0]],[Math.max(...la),lo[0]]),d([la[0],Math.min(...lo)],[la[0],Math.max(...lo)]));
