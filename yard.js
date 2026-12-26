@@ -6,7 +6,10 @@ const EYE=5.2,R2=Math.PI/180;
 const STYLES=[
  {id:'cedar',name:'Cedar',hs:[6],kind:'board',c:[178,126,80],gap:8},
  {id:'whitevinyl',name:'White vinyl',hs:[6],kind:'vinyl',c:[222,223,221],gap:8},
- {id:'grainvinyl',name:'Cedar-look vinyl',hs:[6],kind:'vinyl',c:[152,114,84],grain:1,gap:8},
+ {id:'tanvinyl',name:'Tan vinyl',hs:[6],kind:'vinyl',c:[214,199,170],gap:8},
+ {id:'adobevinyl',name:'Adobe vinyl',hs:[6],kind:'vinyl',c:[180,158,130],gap:8},
+ {id:'grayvinyl',name:'Gray vinyl',hs:[6],kind:'vinyl',c:[142,145,147],gap:8},
+ {id:'grainvinyl',name:'Mocha walnut vinyl',hs:[6],kind:'vinyl',c:[118,84,62],grain:1,gap:8},
  {id:'aluminum',name:'Black aluminum',hs:[4,5],kind:'rail',c:[30,31,33],gap:6},
  {id:'blackchain',name:'Black chain link',hs:[4,5],kind:'mesh',c:[32,33,35],gap:10},
  {id:'chain',name:'Galvanized chain link',hs:[4,5],kind:'mesh',c:[172,177,181],gap:10}];
@@ -64,14 +67,14 @@ function render(x,W,H,o){
       poly([at(d0,v0,n1),at(d1,v0,n1),at(d1,v1,n1),at(d0,v1,n1)],col(lit*m,al))};
     const dist=d=>Math.hypot(a[0]+ux*d,a[1]+uz*d);
     const post=(d,w,top,m,cap,n0,n1,c)=>{if(s.kind==='board'&&!o.rails)return;if(n0==null){n0=-w/2;n1=w/2}const q=at(d,0,0),key=Math.round(q[0]*2)+','+Math.round(q[2]*2);if(posts.has(key))return;posts.set(key,1);items.push({z:dist(d)+(n1<0?.3:-.08),fn(){if(c){poly([at(d-w/2,0,n1),at(d+w/2,0,n1),at(d+w/2,top,n1),at(d-w/2,top,n1)],col(lit,1,c))}else box(d-w/2,d+w/2,0,top,n0,n1,m);if(cap)box(d-w/2-.04,d+w/2+.04,top,top+.12,-w/2-.04,w/2+.04,m*.95)}})};
-    const P={board:o.rails?[.24,h-.2,1,0,.05,.2,[150,152,150]]:[.24,h-.2,1,0,-.3,-.03,[120,120,116]],vinyl:[.42,h+.1,1,1],rail:[.17,h+.08,1,1],mesh:[.17,h+.06,1,0]}[s.kind];
+    const P={board:[.42,h-.1,.9,0,-.05,.36],vinyl:[.42,h+.1,1,1],rail:[.17,h+.08,1,1],mesh:[.17,h+.06,1,0]}[s.kind];
     const panel=(d0,d1,gate)=>{const l=d1-d0,sd=gi*977+Math.round(d0*13),lo=gate?.2:.08;items.push({z:dist((d0+d1)/2),fn(){
       const front=!o.rails;
       if(s.kind==='board'){const m=Math.max(1,Math.round(l/.458)),rails=n=>[.75,h/2,h-.75].forEach(v=>box(d0,d1,v-.15,v+.15,n,n+.125,.82));
         if(front)rails(-.125);
-        poly([at(d0,lo,0),at(d1,lo,0),at(d1,h,0),at(d0,h,0)],col(lit*.55));
-        for(let i=0;i<m;i++){const p=d0+l*i/m,q=d0+l*(i+1)/m-.02,t=.9+.2*rnd(i+sd),c=s.c.map((v,z)=>v*(1+(rnd(i*3+z+sd)-.5)*.05));poly([at(p,lo,.05),at(q,lo,.05),at(q,h,.05),at(p,h,.05)],col(lit*t,1,c));
-          const wpx=.45*k.f/Math.max(1,dist((p+q)/2));if(wpx>9)for(let z=0;z<3;z++){const e=p+(q-p)*(.15+.7*rnd(i*7+z+sd));seg3(at(e,lo,.055),at(e+.03*(rnd(i+z)-.5),h,.055),.012,col(lit*t*.78,.5))}}
+        poly([at(d0,lo,0),at(d1,lo,0),at(d1,h-.14,0),at(d0,h-.14,0)],col(lit*.55));
+        for(let i=0;i<m;i++){const p=d0+l*i/m,q=d0+l*(i+1)/m-.02,t=.9+.2*rnd(i+sd),c=s.c.map((v,z)=>v*(1+(rnd(i*3+z+sd)-.5)*.05));{const e=(q-p)*.24;poly([at(p,lo,.05),at(q,lo,.05),at(q,h-.12,.05),at(q-e,h,.05),at(p+e,h,.05),at(p,h-.12,.05)],col(lit*t,1,c))}
+          const wpx=.45*k.f/Math.max(1,dist((p+q)/2));if(wpx>9)for(let z=0;z<3;z++){const e=p+(q-p)*(.15+.7*rnd(i*7+z+sd));seg3(at(e,lo,.055),at(e+.03*(rnd(i+z)-.5),h-.12,.055),.012,col(lit*t*.78,.5))}}
         if(!front)rails(.055);
         if(gate){const n=front?.055:.19;if(!front)seg3(at(d0+.15,.75,n),at(d1-.15,h-.75,n),.28,col(lit*.8))}}
       if(s.kind==='vinyl'){const T=.07,m=Math.max(1,Math.round(l/.94));poly([at(d0,lo+.1,T),at(d1,lo+.1,T),at(d1,h-.1,T),at(d0,h-.1,T)],col(lit*.97));
@@ -193,7 +196,17 @@ function open(o){
   function loupe(e,u,v){if(!e){lp.style.display='none';return}if(!lp.parentNode)box.appendChild(lp);const b=box.getBoundingClientRect(),c=cv.getBoundingClientRect(),x=lp.getContext('2d'),k=W/c.width*130/3.2;x.fillStyle='#111';x.fillRect(0,0,260,260);x.drawImage(img,u*W-k/2,v*H-k/2,k,k,0,0,260,260);x.strokeStyle='#e03131';x.lineWidth=3;x.beginPath();x.moveTo(130,84);x.lineTo(130,122);x.moveTo(130,138);x.lineTo(130,176);x.moveTo(84,130);x.lineTo(122,130);x.moveTo(138,130);x.lineTo(176,130);x.stroke();
     let X=e.clientX-b.left-65,Y=e.clientY-b.top-165;if(Y<4){Y=Math.max(4,Y);X=e.clientX-b.left+(e.clientX-b.left>b.width/2?-175:45)}lp.style.left=Math.max(4,Math.min(b.width-134,X))+'px';lp.style.top=Y+'px';lp.style.display='block'}
   if(photo)setPhoto(photo,true);else{box.innerHTML='<div class="e"><h3>Take a photo of the yard</h3><p>Stand back so you can see as many fence corners as possible. Hold the phone at eye height and do not zoom.</p><button class="g" data-y="ph">Take or pick a photo</button></div>'}}
+// ---- instant 3D: the drawn fence standing on the satellite photo of the yard.
+// sat={d:ImageData,ox,oy,s}: pixel of the plan's zero point and pixels per foot
+function scene(x,W,H,o){
+  const pts=o.plan.runs.flatMap(r=>r.pts),X=pts.map(p=>p[0]),Y=pts.map(p=>p[1]),mn=(a)=>Math.min(...a),mx=(a)=>Math.max(...a),cx=(mn(X)+mx(X))/2,cy=(mn(Y)+mx(Y))/2,ext=Math.max(24,Math.hypot(mx(X)-mn(X),mx(Y)-mn(Y))/2);
+  const D=ext*2.15*(o.zoom||1),C=D*.42+4,k={x:cx-Math.sin(o.yaw)*D,y:cy-Math.cos(o.yaw)*D,yaw:o.yaw,pitch:Math.atan((C-2)/D),roll:0,C,f:Math.min(W,H*1.45)*.98,W,H};
+  const im=x.createImageData(W,H),d=im.data,S=o.sat,sd=S&&S.d.data,sw=S?S.d.width:0,sh=S?S.d.height:0,sp=Math.sin(k.pitch),cp=Math.cos(k.pitch),sy=Math.sin(k.yaw),cyw=Math.cos(k.yaw),far=D*3.2;
+  let q=0;for(let v=0;v<H;v++){const r1=-(v+.5-H/2)/k.f,dy=r1*cp-sp,dz=r1*sp+cp,t=dy<-.002?-C/dy:0,Z=dz*t,sky=!t||Z>far*4,hz=t?Math.max(0,Math.min(1,(Z-D*1.7)/far)):1,sk=Math.max(0,Math.min(1,v/(H*.35)));
+    for(let u=0;u<W;u++,q+=4){let a=150+sk*62,b=188+sk*36,c=222+sk*16;if(!sky){const GX=(u+.5-W/2)/k.f*t,e=k.x+GX*cyw+Z*sy,n=k.y-GX*sy+Z*cyw;let A=112,B=128,E=84;if(S){const fx=S.ox+e*S.s,fy=S.oy-n*S.s,ix=Math.floor(fx),iy=Math.floor(fy);if(ix>=0&&iy>=0&&ix<sw-1&&iy<sh-1){const wx=fx-ix,wy=fy-iy,i=(iy*sw+ix)*4,j=i+sw*4,w0=(1-wx)*(1-wy),w1=wx*(1-wy),w2=(1-wx)*wy,w3=wx*wy;A=sd[i]*w0+sd[i+4]*w1+sd[j]*w2+sd[j+4]*w3;B=sd[i+1]*w0+sd[i+5]*w1+sd[j+1]*w2+sd[j+5]*w3;E=sd[i+2]*w0+sd[i+6]*w1+sd[j+2]*w2+sd[j+6]*w3}}a=A+(206-A)*hz;b=B+(220-B)*hz;c=E+(230-E)*hz}d[q]=a;d[q+1]=b;d[q+2]=c;d[q+3]=255}}
+  x.putImageData(im,0,0);
+  render(x,W,H,{cam:k,secs:o.plan.runs.flatMap(r=>r.segs.map(g=>({a:place(k,g.a),b:place(k,g.b),gates:g.gates}))),style:o.style,h:o.h})}
 // small product pictures for the fence picker
 const sample=(x,W,H,style,h)=>render(x,W,H,{cam:{f:W*.9,pitch:.02,roll:0,C:EYE,W,H},secs:[{a:[-22,16],b:[26,13]}],style,h});
-window.YardView={open,shrink,STYLES,render,sample,solve,planFrom,place,toCam,toPix,toGround,lens,focal};
+window.YardView={scene,styleOf,open,shrink,STYLES,render,sample,solve,planFrom,place,toCam,toPix,toGround,lens,focal};
 })();
