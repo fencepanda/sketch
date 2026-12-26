@@ -128,7 +128,7 @@ function panel(){const app=document.getElementById('fp-app');if(!app)return;cons
   const k=done?'d'+(done.n=done.n||++made):'n';if(p.dataset.k===k)return;p.dataset.k=k;p.className=done?'done':'';
   p.innerHTML=done?'<h3>Your drawing is saved.</h3><p>'+(done.ft?done.ft+' ft of fence. ':'')+(done.big?'We added it to your estimate.':done.ok?'The price above now matches your drawing.':'We will confirm your price for that length at your free measure.')+'</p>'+done.notes.map(n=>'<p>'+n.replace(/[<>&]/g,'')+'</p>').join('')+'<button type="button" class="btn alt">Draw it again</button>':'<h3>Now see it in your yard</h3><p>Type your address, tap your back yard, and see your fence in 3D. It takes about a minute.</p><button type="button" class="btn">See it in my yard</button>';
   p.querySelector('.btn').onclick=open}
-const go=()=>{const app=document.getElementById('fp-app');if(!app)return;new MutationObserver(panel).observe(app,{childList:true,subtree:true});
+const go=()=>{const app=document.getElementById('fp-app');if(!app)return;new MutationObserver(panel).observe(app,{childList:true,subtree:true});panel();
   if(TEST){const b=document.createElement('div');b.style.cssText='background:#EAA222;color:#17121D;font:600 15px/1.35 Inter,system-ui,sans-serif;padding:10px 14px;text-align:center';b.textContent='DRAFT. Nothing is sent. When it asks for a code, type 123456.';document.getElementById('fp-calc').prepend(b)}};
 document.readyState==='loading'?addEventListener('DOMContentLoaded',go):go();
 })();
