@@ -103,7 +103,7 @@ h2{font-size:26px;line-height:1.1;font-weight:800;margin:0 0 4px}
 </main>
 <main id="tool" hidden><div id="mw"><div id="map"></div><canvas id="v3" aria-label="Your fence in 3D. Drag to look around." hidden></canvas><div id="hint" role="status"></div><div id="bar"></div></div><section id="side"></section></main>
 <main id="ok" hidden></main>
-<script src="../vendor/leaflet.js"></script><script src="../yard.js?v=7"></script>
+<script src="../vendor/leaflet.js"></script><script src="../yard.js?v=8"></script>
 <script>
 {
 // ---- settings
@@ -156,7 +156,7 @@ function backyard(T){const k=364812.7,kx=k*Math.cos(T[0]*Math.PI/180),xy=p=>[(p[
 let sug=[],sugT=0,sugN=0;
 const jget=(u,ms=9000)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(u,{signal:c.signal}).then(r=>r.json()).finally(()=>clearTimeout(t))};
 function showSug(){$('sug').innerHTML=sug.map((s,i)=>'<button type="button" data-i="'+i+'">'+esc(s.text.replace(/, USA$/,''))+'</button>').join('');$('sug').hidden=!sug.length}
-$('q').addEventListener('input',()=>{clearTimeout(sugT);const t=$('q').value.trim(),n=++sugN;if(t.length<5){sug=[];showSug();return}sugT=setTimeout(async()=>{try{const j=await jget(GEO+'suggest?'+new URLSearchParams({text:t,f:'json',location:'-85.14,41.08',distance:'190000',countryCode:'USA',category:'Address',maxSuggestions:4}));if(n===sugN){sug=(j.suggestions||[]).filter(s=>!s.isCollection);showSug()}}catch(e){}},220)});
+$('q').addEventListener('input',()=>{clearTimeout(sugT);const t=$('q').value.trim(),n=++sugN;if(t.length<5){sug=[];showSug();return}sugT=setTimeout(async()=>{try{const j=await jget(GEO+'suggest?'+new URLSearchParams({text:t,f:'json',location:'-85.14,41.08',distance:'190000',countryCode:'USA',category:'Address',maxSuggestions:8}));if(n===sugN){sug=(j.suggestions||[]).slice(0,8).filter(s=>!s.isCollection&&/, (IN|OH|MI)\b/.test(s.text));showSug()}}catch(e){}},220)});
 $('sug').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=sug[b.dataset.i];$('q').value=s.text.replace(/, USA$/,'');sug=[];sugN++;showSug();go1(s.magicKey)};
 async function find(q,key){const p={SingleLine:q,f:'json',maxLocations:1,location:'-85.14,41.08',countryCode:'USA',outFields:'Addr_type,X,Y'};if(key)p.magicKey=key;
   const j=await jget(GEO+'findAddressCandidates?'+new URLSearchParams(p)),c=j.candidates&&j.candidates[0],a=c&&c.attributes||{};
@@ -212,7 +212,7 @@ $('bar').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return
 // ---- instant 3D
 let yaw=0,zoom=1,sat=null,satKey='',raf=0;
 const plan=()=>YardView.planFrom(S.runs,S.gates,t=>gw(t)[3]);
-async function loadSat(){const o=S.runs.find(r=>r.pts.length>1).pts[0],all=S.runs.flatMap(r=>r.pts),key=JSON.stringify(all);if(key===satKey)return;const la=all.map(p=>p[0]),lo=all.map(p=>p[1]),span=Math.max(d([Math.min(...la),lo[0]],[Math.max(...la),lo[0]]),d([la[0],Math.min(...lo)],[la[0],Math.max(...lo)])),m=Math.max(70,span*1.1)/364812.7;
+async function loadSat(){const o=S.runs.find(r=>r.pts.length>1).pts[0],all=S.runs.flatMap(r=>r.pts),key=JSON.stringify(all);if(key===satKey)return;const la=all.map(p=>p[0]),lo=all.map(p=>p[1]),span=Math.max(d([Math.min(...la),lo[0]],[Math.max(...la),lo[0]]),d([la[0],Math.min(...lo)],[la[0],Math.max(...lo)])),m=Math.max(150,span*1.9)/364812.7;
   let z=19;const px=(p,z)=>{const n=256*2**z,s=Math.sin(p[0]*Math.PI/180);return[(p[1]+180)/360*n,(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n]};let a,b;for(;;){a=px([Math.max(...la)+m,Math.min(...lo)-m*1.33],z);b=px([Math.min(...la)-m,Math.max(...lo)+m*1.33],z);if(Math.max(b[0]-a[0],b[1]-a[1])<1500||z<15)break;z--}
   const x0=Math.floor(a[0]/256),y0=Math.floor(a[1]/256),x1=Math.floor(b[0]/256),y1=Math.floor(b[1]/256),c=document.createElement('canvas');c.width=(x1-x0+1)*256;c.height=(y1-y0+1)*256;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#70805a';x.fillRect(0,0,c.width,c.height);const js=[];
   for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++)js.push(new Promise(r=>{const g=new Image();g.crossOrigin='anonymous';g.onload=()=>{x.drawImage(g,(i-x0)*256,(j-y0)*256);r()};g.onerror=r;g.src=TILES.replace('{z}',z).replace('{y}',j).replace('{x}',i);setTimeout(r,9000)}));
