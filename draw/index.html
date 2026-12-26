@@ -130,7 +130,8 @@ const lines=()=>S.runs.some(r=>r.pts.length>1),icon=h=>L.divIcon({className:'',h
 // spot on the fence closest to a point on the map
 function near(ll){const p=map.latLngToLayerPoint(ll);let b=null;S.runs.forEach(r=>{let a=0;for(let i=1;i<r.pts.length;i++){const A=map.latLngToLayerPoint(r.pts[i-1]),B=map.latLngToLayerPoint(r.pts[i]),c=L.LineUtil.closestPointOnSegment(p,A,B),px=c.distanceTo(p),q=map.layerPointToLatLng(c);if(!b||px<b.px)b={px,r,i,ll:[q.lat,q.lng],at:a+d(r.pts[i-1],[q.lat,q.lng])};a+=d(r.pts[i-1],r.pts[i])}});return b}
 // ---- property corners: drop the county's tiny in-between points, then let dots near a corner or line land on it
-let ring=null;
+let ring=null,warned=false;
+const inRing=p=>ring.reduce((c,a,i)=>{const b=ring[(i+1)%ring.length];return(a[0]>p[0])!==(b[0]>p[0])&&p[1]<(b[1]-a[1])*(p[0]-a[0])/(b[0]-a[0])+a[1]?!c:c},false);
 function setRing(g){ring=null;if(!g)return;const ps=g.type==='Polygon'?[g.coordinates]:g.coordinates;let R=ps.reduce((a,b)=>b[0].length>a[0].length?b:a)[0].map(c=>[c[1],c[0]]);R.pop();if(R.length<3)return;
   const k=Math.cos(R[0][0]*Math.PI/180);let s=0;R.forEach((p,i)=>{if(p[1]<R[s][1])s=i});const rot=R.slice(s).concat(R.slice(0,s+1)),pt=rot.map(p=>L.point(p[1]*111320*k,p[0]*110540)),o=[];let j=0;
   L.LineUtil.simplify(pt,.4).forEach(q=>{while(j<pt.length&&!(pt[j].x===q.x&&pt[j].y===q.y))j++;if(j<pt.length)o.push(rot[j])});o.pop();if(o.length>2)ring=o}
@@ -181,7 +182,7 @@ $('adr').onsubmit=e=>{e.preventDefault();sugN++;clearTimeout(sugT);sug=[];showSu
 function start(){if(!map){map=L.map('map',{maxZoom:22,doubleClickZoom:false,zoomControl:false});L.control.zoom({position:'topright'}).addTo(map);
     L.tileLayer(TILES,{maxNativeZoom:19,maxZoom:22,attribution:'Imagery © Esri · Property lines © Indiana GIO'}).addTo(map);gA=L.layerGroup().addTo(map);gB=L.layerGroup().addTo(map);gC=L.layerGroup().addTo(map);map.on('click',tap);new ResizeObserver(()=>{map.invalidateSize({pan:false});if(S.step===2)paint3()}).observe($('mw'))}
   reset();S.step=1;side();view();draw()}
-function reset(){S.runs=[];S.gates=[];cur=sel=dot=null;hist=[];mode='spot';if(S.pic){URL.revokeObjectURL(S.pic);S.pic=null}S.yard=null}
+function reset(){warned=false;S.runs=[];S.gates=[];cur=sel=dot=null;hist=[];mode='spot';if(S.pic){URL.revokeObjectURL(S.pic);S.pic=null}S.yard=null}
 function view(){map.invalidateSize();gA.clearLayers();if(S.parcel){const l=L.geoJSON(S.parcel,{interactive:false,style:{color:'#ffd43b',weight:2.5,fillOpacity:0}}).addTo(gA);map.fitBounds(l.getBounds(),{padding:[20,20],maxZoom:21,animate:false})}else map.setView(S.ll,20)}
 const fit=()=>{if(lines())map.fitBounds(S.runs.flatMap(r=>r.pts),{paddingTopLeft:[44,84],paddingBottomRight:[44,150],maxZoom:21})};
 function draw(){gB.clearLayers();gC.clearLayers();const ed=S.step===1,c=mat(S.mat)[4];
@@ -204,7 +205,7 @@ const snap=()=>{if(S.pic){URL.revokeObjectURL(S.pic);S.pic=null}S.yard=null;hist
 function add(ll){let r=run(cur);const l=r&&r.pts[r.pts.length-1];if(l&&d(l,ll)<2)return;snap();if(!r){r={id:uid(),pts:[]};S.runs.push(r);cur=r.id}r.pts.push(ll);draw();side()}
 function tap(e){if(S.step!==1)return;const ll=[e.latlng.lat,e.latlng.lng];
   if(mode==='hand'){add(snapTo(ll));return}
-  if(mode==='spot'){snap();S.runs=[{id:uid(),pts:backyard(ll)}];S.gates=[];mode='edit';draw();side();setTimeout(fit,60);return}
+  if(mode==='spot'){if(ring&&!inRing(ll)&&!warned){warned=true;$('hint').textContent='That is outside your property line. Tap inside the yellow lines.';return}snap();S.runs=[{id:uid(),pts:backyard(ll)}];S.gates=[];mode='edit';draw();side();setTimeout(fit,60);return}
   if(sel||dot){sel=dot=null;draw();return}
   // tap the fence itself to add a corner there
   const n=near(e.latlng);if(n&&n.px<18){snap();n.r.pts.splice(n.i,0,n.ll);dot=n.r.id+n.i;draw();side()}}
