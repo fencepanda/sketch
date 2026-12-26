@@ -147,9 +147,9 @@ function backyard(T){const k=364812.7,kx=k*Math.cos(T[0]*Math.PI/180),xy=p=>[(p[
   const ray=(o,v,max,def)=>{let t=1e9;if(inside)Rg.forEach((p,i)=>{const q=Rg[(i+1)%Rg.length],e=[q[0]-p[0],q[1]-p[1]],D=v[0]*e[1]-v[1]*e[0];if(Math.abs(D)<1e-9)return;const a=((p[0]-o[0])*e[1]-(p[1]-o[1])*e[0])/D,s=((p[0]-o[0])*v[1]-(p[1]-o[1])*v[0])/D;if(a>0&&s>=0&&s<=1)t=Math.min(t,a)});return t<max?t:def};
   const P=(o,v,t)=>[o[0]+v[0]*t,o[1]+v[1]*t],neg=v=>[-v[0],-v[1]];
   let dn=30;if(hs){const y=-(hs[0]*u[0]+hs[1]*u[1]),x=Math.abs(hs[0]*r[0]+hs[1]*r[1]);if(y>28&&y<85&&x<60)dn=y-14}dn=Math.min(dn,ray([0,0],neg(u),dn,dn));
-  const f0=P([0,0],neg(u),dn),bk=ray([0,0],u,85,45);
+  const f0=P([0,0],neg(u),dn),bk=ray([0,0],u,110,45);
   // each corner is found on its own, so angled lots still follow their lines
-  const L1=ray(f0,neg(r),75,42),R1=ray(f0,r,75,42),b0=P([0,0],u,bk*.98),L2=ray(b0,neg(r),75,L1),R2=ray(b0,r,75,R1);let A=P(f0,neg(r),L1),B=P(b0,neg(r),L2),C=P(b0,r,R2),D=P(f0,r,R1);
+  const L1=ray(f0,neg(r),105,42),R1=ray(f0,r,105,42),b0=P([0,0],u,bk*.98),L2=ray(b0,neg(r),115,L1),R2=ray(b0,r,115,R1);let A=P(f0,neg(r),L1),B=P(b0,neg(r),L2),C=P(b0,r,R2),D=P(f0,r,R1);
   if(inside)[A,B,C,D]=[A,B,C,D].map((p,i)=>{if(i===0||i===3)return p;let m=null;Rg.forEach(q=>{const e=Math.hypot(q[0]-p[0],q[1]-p[1]);if(e<30&&(!m||e<m.e))m={e,q}});return m?m.q:p});
   const wd=L1+R1,gap=Math.min(wd*.5,44),h=(wd-gap)/2;return[P(A,r,h),A,B,C,D,P(D,neg(r),h)].map(ll)}
 // ---- find the house
