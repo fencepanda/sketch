@@ -35,11 +35,11 @@ const css=document.createElement('style');css.textContent=`
 #fp-calc .fp-or{margin:16px 0 8px;font-weight:500}
 #fp-calc .fp-white{font-size:15px;margin:0 0 14px}
 #fp-calc .fp-c:focus-visible,#fp-calc #fp-len:focus-visible{outline:3px solid #EAA222;outline-offset:2px}
-#fp-ov{position:fixed;inset:0;z-index:2147483000;background:#fff;display:flex;flex-direction:column;height:100vh;height:100dvh}
+#fp-ov{position:fixed;inset:0;box-sizing:border-box;width:100%;max-width:100%;overflow:hidden;z-index:2147483000;background:#fff;display:flex;flex-direction:column;height:100vh;height:100dvh}
 #fp-ov .t{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#282F21;color:#fff;padding:7px 10px;flex:none;font:600 15px/1.2 Inter,system-ui,sans-serif}
 #fp-ov .t button,#fp-ov .t a{font:inherit;letter-spacing:0;text-transform:none;min-height:46px;padding:0 14px;border-radius:6px;border:1px solid #ffffff59;background:transparent;color:#fff;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap}
 #fp-ov .t a{background:#EAA222;border-color:#EAA222;color:#17121D}
-#fp-ov iframe{border:0;width:100%;flex:1;min-height:0;display:block}`;document.head.append(css);
+#fp-ov iframe{box-sizing:border-box;border:0;width:100%;max-width:100%;flex:1;min-height:0;display:block}`;document.head.append(css);
 // ---- make the price match the drawing: run the same price form out of sight with the drawn footage.
 // No prices live in this file, so changing the price form changes both.
 const MAX=400; // past this the online ranges run too low, so we do not show one
@@ -102,7 +102,7 @@ function lengthStep(app){if(document.getElementById('fp-len'))return;const o=[..
   p.innerHTML=pre?'<b>'+pre.d.ft+' ft from your drawing</b><small>Tap to draw it again</small>':'<b>Draw it on a map</b><small>Tap the corners on a map. See the footage and your fence in 3D.</small>';p.onclick=()=>open(true);const g=o.parentElement;g.before(p);if(!pre){const q=document.createElement('p');q.className='fp-or';q.textContent='Or take a guess:';g.before(q)}}
 async function useDrawing(){const app=document.getElementById('fp-app'),btn=t=>[...app.querySelectorAll('button:not(#fp-len)')].find(b=>t.test(b.textContent.trim())),b=btn(LEN.find(l=>pre.d.ft<=l[0])[1]);if(!b)return;if(b.getAttribute('aria-pressed')!=='true')b.click();
   try{await wait(()=>{const n=btn(/^next/i);return n&&!n.disabled&&n});btn(/^next/i).click();await wait(()=>btn(/^None$/));const g=pre.d.gates,q=btn(g>2?/^3\+?$/:g>0?new RegExp('^'+g+'$'):/^None$/);if(q&&q.getAttribute('aria-pressed')!=='true')q.click()}catch(e){}
-  app.scrollIntoView({block:'nearest'})}
+  app.scrollIntoView({block:'nearest',inline:'nearest'});steady()}
 // the drawing they made before the price, saved with the contact info once the price form is sent
 const API='https://xzkcfxxloyzxpvwepxai.supabase.co/rest/v1/rpc/submit_homeowner_sketch',KEY='sb_publishable_RyoC2SOM9UWYyRj5phryRg_T3QTZnXv',t0=Date.now();
 const words=p=>p?p.footage+': '+named(p.range)+', as low as '+p.monthly+'/mo':'';
@@ -119,13 +119,14 @@ const feet=(t,n)=>t.replace(/,?\s*(up to 100|100 to 200|200 to 300|over 300) ft.
 // price screen: say which color, and be honest that the vinyl range is for white
 function priceNames(app){if(!app.querySelector('.mo,.tot'))return;const w=document.createTreeWalker(app,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(/White vinyl privacy|Wood-grain vinyl(?! \()/.test(n.data)&&!n.parentElement.closest('#fp-yard'))n.data=named(n.data);
   if(chosen.v&&/White vinyl/i.test(info&&info.fence||'')&&!app.querySelector('.fp-white')&&app.querySelector('.mo')){const p=document.createElement('p');p.className='fp-white';p.textContent='The vinyl price shown is for white. '+COL.v.c[chosen.v][0]+' can cost more, and we will give you that price at your free measure.';const t=[...app.querySelectorAll('.tot')].pop()||app.querySelector('.mo');t.after(p)}}
-let ov=null;
-function close(){if(!ov)return;ov.remove();ov=null;document.documentElement.style.overflow='';panel();const b=document.querySelector('#fp-yard .btn');if(b)b.focus()}
+let ov=null,savedOverflow='';
+function steady(){if(window.scrollX||document.documentElement.scrollLeft||document.body.scrollLeft)window.scrollTo({left:0,top:window.scrollY,behavior:'instant'});window.dispatchEvent(new Event('resize'))}
+function close(){if(!ov)return;ov.remove();ov=null;document.documentElement.style.overflow=savedOverflow;panel();const b=document.querySelector('#fp-yard .btn');if(b)b.focus({preventScroll:true});steady();requestAnimationFrame(()=>{if(!ov)steady()})}
 let early=false;
 function open(e){if(ov)return;early=e===true;ov=document.createElement('div');ov.id='fp-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','See your fence in your yard');
   const tel=document.querySelector('#fp-app a.call[href^="tel:"]'),num=tel&&(tel.textContent.match(/\(\d{3}\) \d{3}-\d{4}/)||[])[0];
   ov.innerHTML='<div class="t"><button type="button">'+(early?'Back':'Back to my price')+'</button><a href="'+(num?tel.getAttribute('href').replace(/[^\w:+-]/g,''):'tel:+12603307770')+'">Call '+(num||'(260) 330-7770')+'</a></div><iframe title="Draw your fence" allow="camera"></iframe>';
-  ov.querySelector('button').onclick=()=>history.back();ov.querySelector('iframe').src=new URL('./?from=price'+(early?'&step=length':''),HERE);document.body.append(ov);document.documentElement.style.overflow='hidden';history.pushState({fpYard:1},'');ov.querySelector('button').focus();
+  ov.querySelector('button').onclick=()=>history.back();ov.querySelector('iframe').src=new URL('./?from=price'+(early?'&step=length':''),HERE);document.body.append(ov);savedOverflow=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';history.pushState({fpYard:1},'');ov.querySelector('button').focus({preventScroll:true});
   if(!TEST&&typeof window.fbq==='function')window.fbq('trackCustom','OpenedYardDrawing')}
 addEventListener('popstate',close);addEventListener('keydown',e=>{if(e.key==='Escape'&&ov)history.back()});
 addEventListener('message',e=>{if(e.origin!==APP||!ov||e.source!==ov.querySelector('iframe').contentWindow)return;const t=e.data&&e.data.type;
