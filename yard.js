@@ -206,6 +206,19 @@ const GR=(()=>{const n=256,a=new Float32Array(n*n),R=(i=>()=>{i=(i*1664525+10139
 function scene(x,W,H,o){
   const pts=o.plan.runs.flatMap(r=>r.pts),X=pts.map(p=>p[0]),Y=pts.map(p=>p[1]),mn=(a)=>Math.min(...a),mx=(a)=>Math.max(...a),cx=(mn(X)+mx(X))/2,cy=(mn(Y)+mx(Y))/2,ext=Math.max(24,Math.hypot(mx(X)-mn(X),mx(Y)-mn(Y))/2);
   const D=ext*2.15*(o.zoom||1),C=D*.46+4,k={x:cx-Math.sin(o.yaw)*D,y:cy-Math.cos(o.yaw)*D,yaw:o.yaw,pitch:Math.atan((C-2)/D),roll:0,C,f:Math.min(W,H*1.45)*.98,W,H};
+  // Fit the homeowner's initial 3D view to the canvas, preserving manual zoom.
+  if(o.fit){
+    const D1=ext*2.15,C1=D1*.46+4,k1={...k,x:cx-Math.sin(o.yaw)*D1,y:cy-Math.cos(o.yaw)*D1,pitch:Math.atan((C1-2)/D1),C:C1};
+    let scale=2.2;
+    for(const p of pts){const q=place(k1,p);for(const h of [0,o.h||6]){
+      const c=toCam(k1,q[0],h,q[1]);if(c[2]<=.5){scale=1;continue}
+      const u=toPix(k1,c),dx=Math.abs(u[0]-W/2),dy=u[1]-H/2;
+      if(dx>0)scale=Math.min(scale,(W*.45)/dx);
+      if(dy<0)scale=Math.min(scale,(H*.34)/-dy);
+      if(dy>0)scale=Math.min(scale,(H*.42)/dy);
+    }}
+    k.f*=Math.max(.5,scale);
+  }
   const im=x.createImageData(W,H),d=im.data,LV=(o.sat?[].concat(o.sat):[]).map(l=>({p:l.d.data,w:l.d.width,h:l.d.height,ox:l.ox,oy:l.oy,s:l.s})),S=LV.length>0,sd=S&&LV[LV.length-1].p,sp=Math.sin(k.pitch),cp=Math.cos(k.pitch),sy=Math.sin(k.yaw),cyw=Math.cos(k.yaw),far=D*3.2;
   let AR=112,AG=128,AB=84;if(S){let a=0,b=0,c=0,m=0;for(let i=0;i<sd.length;i+=4*997){a+=sd[i];b+=sd[i+1];c+=sd[i+2];m++}AR=a/m;AG=b/m;AB=c/m}
   let q=0;for(let v=0;v<H;v++){const r1=-(v+.5-H/2)/k.f,dy=r1*cp-sp,dz=r1*sp+cp,t=dy<-.002?-C/dy:0,Z=dz*t,sky=!t||Z>far*4,hz=t?Math.max(0,Math.min(1,(Z-D*1.7)/far)):1,sk=Math.max(0,Math.min(1,v/(H*.35)));
