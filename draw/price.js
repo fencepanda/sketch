@@ -25,10 +25,11 @@ const css=document.createElement('style');css.textContent=`
 #fp-calc #fp-yard p{font-size:15px;line-height:1.45;margin:0 0 14px;color:#4d5b56}
 #fp-calc #fp-yard .btn{width:100%}
 #fp-yard.done{border-color:#2b8a3e;background:#f1f8f2}
-#fp-calc .fp-col{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+#fp-calc .fp-col{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;box-sizing:border-box;max-width:100%;min-width:0}
+@media(max-width:480px){#fp-calc .fp-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#fp-calc .fp-col>span{grid-column:1/-1}}
 #fp-calc .fp-col span{flex-basis:100%;font-weight:600;font-size:15px}
-#fp-calc .fp-c{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:6px 12px 6px 8px;border:2px solid #dde4e1;border-radius:6px;background:#fff;color:#14211d;font-size:15px;font-weight:500;cursor:pointer}
-#fp-calc .fp-c i{width:26px;height:26px;border-radius:5px;border:1px solid #0003}
+#fp-calc .fp-c{box-sizing:border-box;max-width:100%;min-width:0;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:6px 12px 6px 8px;border:2px solid #dde4e1;border-radius:6px;background:#fff;color:#14211d;font-size:15px;font-weight:500;cursor:pointer}
+#fp-calc .fp-c i{flex:none;width:26px;height:26px;border-radius:5px;border:1px solid #0003}
 #fp-calc .fp-c[aria-pressed="true"]{border-color:#282F21;background:#F1EFE6;font-weight:600}
 #fp-calc #fp-len{display:block;width:100%;text-align:left;padding:16px;border:2px solid #EAA222;border-radius:8px;background:#fffaf0;color:#14211d;cursor:pointer}
 #fp-calc #fp-len b{display:block;font-size:18px;font-weight:600}#fp-calc #fp-len small{font-size:15px;color:#4d5b56}
@@ -66,7 +67,7 @@ function show(d,p){const app=document.getElementById('fp-app'),call=app.querySel
   else{nw.filter(k=>!/\bfine\b/.test(k.className)).forEach(k=>call.before(k));let at=document.getElementById('fp-yard')||call;nw.filter(k=>/\bfine\b/.test(k.className)).forEach(k=>{at.after(k);at=k})}
   const sub=app.querySelector('.sub');if(sub){const t=sub.textContent.replace(/,?\s*(up to 100|100 to 200|200 to 300|over 300) ft.*$/i,'').replace(/,?\s*\d+ ft from your drawing$/,'');sub.textContent=t+', '+d.ft+' ft from your drawing'}
   return true}
-const NOTE=d=>{const o=[];if(d.ft<=MAX&&!(/^(adobe|darkgray)vinyl$/.test(d.mat)&&/White vinyl/.test(info&&info.fence||''))&&!(NAMES[d.mat]&&NAMES[d.mat](d.h)))o.push('You picked '+d.label+'. That can change the price, so we confirm it at your free measure.');if(d.ft<=MAX&&(d.gates>1||d.wide))o.push('The price includes one walk gate. Extra or wider gates are added at your free measure.');return o};
+const NOTE=d=>{const o=[];if(d.ft<=MAX&&!(/^(tan|sand|adobe|lightgray|ashgray|darkgray)vinyl$/.test(d.mat)&&/White vinyl/.test(info&&info.fence||''))&&!(NAMES[d.mat]&&NAMES[d.mat](d.h)))o.push('You picked '+d.label+'. That can change the price, so we confirm it at your free measure.');if(d.ft<=MAX&&(d.gates>1||d.wide))o.push('The price includes one walk gate. Extra or wider gates are added at your free measure.');return o};
 // ---- save the lead early, so we still have it if they quit
 const goodPhone=p=>/^[2-9]\d{2}[2-9]\d{6}$/.test(String(p||'').replace(/\D/g,'').replace(/^1(?=\d{10}$)/,''));
 const from=(()=>{const q=new URLSearchParams(location.search),r=document.referrer;return q.get('utm_source')||(q.get('fbclid')?'facebook':/facebook|instagram/.test(r)?'facebook (referrer)':'')})();
@@ -82,7 +83,7 @@ function fill(app){const a=document.getElementById('fp-first');if(!a||a.dataset.
   if(!who)return;['first','last','phone','email','zip'].forEach(k=>{const e=document.getElementById('fp-'+k);if(e&&!e.value&&who[k]){e.value=who[k];e.dispatchEvent(new Event('input',{bubbles:true}))}});
   if(!auto&&pre&&who.last&&who.zip&&goodPhone(who.phone)){auto=true;const b=[...app.querySelectorAll('button')].find(q=>/see my price/i.test(q.textContent));if(b)setTimeout(()=>b.click(),0)}}
 // ---- colors on the first question. Pictures are Fence Panda's own, tinted to Homeland's colors.
-const COL={v:{t:'Vinyl color',on:/^White vinyl/,c:[['White','whitevinyl','#f1f0eb'],['Adobe','adobevinyl','#9e906c',225],['Dark gray','darkgrayvinyl','#626565',225]]},g:{t:'Woodgrain color',on:/^Wood-grain/,c:[['Mocha walnut','grainvinyl','#795642'],['Aspen latte','aspenvinyl','#c0b7b0',150],['Green teak','teakvinyl','#75644e',112],['Chai gray','chaivinyl','#969294',138]]}};
+const COL={v:{t:'Vinyl color',on:/^White vinyl/,c:[['White','whitevinyl','#f1f0eb'],['Tan','tanvinyl','#cbb495',225],['Sand','sandvinyl','#e4d5b7',225],['Adobe','adobevinyl','#9e906c',225],['Light gray','lightgrayvinyl','#9c9c9c',225],['Ash gray','ashgrayvinyl','#897575',225],['Dark gray','darkgrayvinyl','#626565',225]]},g:{t:'Woodgrain color',on:/^Wood-grain/,c:[['Mocha walnut','grainvinyl','#795642'],['Aspen latte','aspenvinyl','#c0b7b0',150],['Green teak','teakvinyl','#75644e',112],['Chai gray','chaivinyl','#969294',138]]}};
 const chosen={v:0,g:0},cache={};
 const tint=(img,c,done)=>{const k=c[1];if(!c[3])return done(null);if(cache[k])return done(cache[k]);const i=new Image();i.onload=()=>{try{const v=document.createElement('canvas');v.width=i.naturalWidth;v.height=i.naturalHeight;const x=v.getContext('2d');x.drawImage(i,0,0);const d=x.getImageData(0,0,v.width,v.height),p=d.data,h=[1,3,5].map(n=>parseInt(c[2].slice(n,n+2),16));for(let n=0;n<p.length;n+=4){const l=(p[n]*.3+p[n+1]*.59+p[n+2]*.11)/c[3];for(let q=0;q<3;q++)p[n+q]=Math.min(255,h[q]*l)}x.putImageData(d,0,0);done(cache[k]=v.toDataURL())}catch(e){done(null)}};i.src=img.dataset.o};
 const label=b=>{const q=b.querySelector('b');return q?q.dataset.o||q.textContent:''};
@@ -100,7 +101,14 @@ let pre=null;
 const LEN=[[100,/^Up to 100/],[200,/^100 to 200/],[300,/^200 to 300/],[1e9,/^Over 300/]];
 function lengthStep(app){if(document.getElementById('fp-len'))return;const o=[...app.querySelectorAll('.opt')].find(b=>/^Up to 100/.test(b.textContent.trim()));if(!o)return;const p=document.createElement('button');p.type='button';p.id='fp-len';
   p.innerHTML=pre?'<b>'+pre.d.ft+' ft from your drawing</b><small>Tap to draw it again</small>':'<b>Draw it on a map</b><small>Tap the corners on a map. See the footage and your fence in 3D.</small>';p.onclick=()=>open(true);const g=o.parentElement;g.before(p);if(!pre){const q=document.createElement('p');q.className='fp-or';q.textContent='Or take a guess:';g.before(q)}}
-async function useDrawing(){const app=document.getElementById('fp-app'),btn=t=>[...app.querySelectorAll('button:not(#fp-len)')].find(b=>t.test(b.textContent.trim())),b=btn(LEN.find(l=>pre.d.ft<=l[0])[1]);if(!b)return;if(b.getAttribute('aria-pressed')!=='true')b.click();
+function matchFamily(){const app=document.getElementById('fp-app'),family=Object.keys(COL).find(k=>COL[k].c.some(c=>c[1]===pre.d.mat));if(!app||!family)return;
+ const selected=kinds?kinds.split(' + '):[];if(selected.some(t=>COL[family].on.test(t))||!selected.some(t=>Object.keys(COL).some(k=>COL[k].on.test(t))))return;
+ const goTo=d=>{const b=app.querySelector('[data-go="'+d+'"]');if(!b||b.disabled)return false;b.click();return true};
+ if(!app.querySelector('#fp-len')&&![...app.querySelectorAll('.opt')].some(b=>/^Up to 100/.test(b.textContent.trim())))return;
+ if(!goTo(-1))return;const cards=()=>[...app.querySelectorAll('.opt[data-k="fences"]')],target=cards().find(b=>COL[family].on.test(label(b)));
+ if(target){if(target.getAttribute('aria-pressed')!=='true')target.click();for(const k of Object.keys(COL))if(k!==family){const b=cards().find(b=>COL[k].on.test(label(b))&&b.getAttribute('aria-pressed')==='true');if(b)b.click()}}
+ goTo(1);panel()}
+async function useDrawing(){matchFamily();const app=document.getElementById('fp-app'),btn=t=>[...app.querySelectorAll('button:not(#fp-len)')].find(b=>t.test(b.textContent.trim())),b=btn(LEN.find(l=>pre.d.ft<=l[0])[1]);if(!b)return;if(b.getAttribute('aria-pressed')!=='true')b.click();
   try{await wait(()=>{const n=btn(/^next/i);return n&&!n.disabled&&n});btn(/^next/i).click();await wait(()=>btn(/^None$/));const g=pre.d.gates,q=btn(g>2?/^3\+?$/:g>0?new RegExp('^'+g+'$'):/^None$/);if(q&&q.getAttribute('aria-pressed')!=='true')q.click()}catch(e){}
   app.scrollIntoView({block:'nearest',inline:'nearest'});steady()}
 // the drawing they made before the price, saved with the contact info once the price form is sent
@@ -117,7 +125,7 @@ async function savePre(){const u=pre,i=info,id=lead;let p=null,over=u.d.ft>MAX;c
   done.notes=done.ok?NOTE(u.d):[];panel()}
 const feet=(t,n)=>t.replace(/,?\s*(up to 100|100 to 200|200 to 300|over 300) ft.*$/i,'').replace(/,?\s*\d+ ft from your drawing$/,'')+', '+n+' ft from your drawing';
 // price screen: say which color, and be honest that the vinyl range is for white
-function priceNames(app){if(!app.querySelector('.mo,.tot'))return;const w=document.createTreeWalker(app,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(/White vinyl privacy|Wood-grain vinyl(?! \()/.test(n.data)&&!n.parentElement.closest('#fp-yard'))n.data=named(n.data);
+function priceNames(app){if(!app.querySelector('.mo,.tot'))return;const wn=app.querySelector('.fp-white');if(wn){if(!chosen.v||!/White vinyl/i.test(info&&info.fence||''))wn.remove();else{const txt='The vinyl price shown is for white. '+COL.v.c[chosen.v][0]+' can cost more, and we will give you that price at your free measure.';if(wn.textContent!==txt)wn.textContent=txt}}const w=document.createTreeWalker(app,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(/White vinyl privacy|Wood-grain vinyl(?! \()/.test(n.data)&&!n.parentElement.closest('#fp-yard'))n.data=named(n.data);
   if(chosen.v&&/White vinyl/i.test(info&&info.fence||'')&&!app.querySelector('.fp-white')&&app.querySelector('.mo')){const p=document.createElement('p');p.className='fp-white';p.textContent='The vinyl price shown is for white. '+COL.v.c[chosen.v][0]+' can cost more, and we will give you that price at your free measure.';const t=[...app.querySelectorAll('.tot')].pop()||app.querySelector('.mo');t.after(p)}}
 let ov=null,savedOverflow='';
 function steady(){if(window.scrollX||document.documentElement.scrollLeft||document.body.scrollLeft)window.scrollTo({left:0,top:window.scrollY,behavior:'instant'});window.dispatchEvent(new Event('resize'))}
