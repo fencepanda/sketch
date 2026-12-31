@@ -44,22 +44,24 @@ header .brand span{font-weight:400;opacity:.7}
 header button{min-height:44px;padding:8px 14px;border-color:#666;background:#111;color:#fff}
 #saved{font-size:13px;opacity:.7;white-space:nowrap}
 @media(max-width:520px){#saved{display:none}header .brand span{display:none}}
-#mapwrap{position:relative}
+#mapwrap{position:relative;overflow:hidden}
 #map{position:absolute;inset:0;background:#2b2b2b}
 #hint{pointer-events:none;position:absolute;top:12px;left:12px;right:70px;margin:auto;max-width:520px;z-index:900;background:#111;color:#fff;border-radius:12px;padding:12px 16px;font-weight:600;text-align:center;display:none;box-shadow:0 6px 24px #0006}
-#tools{position:absolute;left:0;right:0;bottom:22px;z-index:900;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 12px;pointer-events:none}
+#tools{position:absolute;left:0;right:0;bottom:24px;z-index:900;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 10px;pointer-events:none}
 #tools>*{pointer-events:auto}
+.secbar{display:flex;gap:8px;justify-content:center;width:100%;max-width:440px}
+.secbar button{flex:1;min-height:52px;padding:10px 18px;font-size:17px;border-radius:14px;box-shadow:0 6px 20px #0006}
 .tbar{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
-.tbar>button{box-shadow:0 6px 20px #0005;min-height:58px;padding:12px 18px;font-size:17px}
+.tbar>button{box-shadow:0 6px 20px #0005;min-height:54px;padding:10px 16px;font-size:16px}
 .seg{display:flex;background:#fff;border-radius:14px;padding:4px;gap:4px;box-shadow:0 6px 20px #0005}
-.seg button{border:0;min-height:50px;padding:10px 20px;font-size:17px;border-radius:10px;background:#fff}
+.seg button{border:0;min-height:48px;padding:8px 18px;font-size:16px;border-radius:10px;background:#fff}
 .seg button.on{background:var(--ink);color:#fff}
 .gbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;background:#fff;border-radius:14px;padding:8px;box-shadow:0 6px 20px #0005;max-width:560px}
-.gbar b{padding:0 6px;font-size:17px}
+.gbar b{padding:0 6px;font-size:16px}
 .gbar button{min-height:46px;padding:8px 12px;font-size:15px;border-color:var(--line)}
 .gbar button.on{background:#ff922b;border-color:#111}
 .gbar .pri{border-color:var(--ink)}
-@media(max-width:520px){.seg svg.i{display:none}#tools{bottom:10px;padding:0 6px}.tbar{flex-wrap:nowrap;gap:6px}.tbar>button{min-height:48px;padding:8px 12px;font-size:15px}.seg button{min-height:44px;padding:6px 12px;font-size:15px}.tx{display:none}.gbar{padding:6px;gap:4px}.gbar button{min-height:44px;padding:6px 9px;font-size:14px}#hint{padding:9px 12px;font-size:15px}}
+@media(max-width:520px){.seg svg.i{display:none}#tools{bottom:22px;padding:0 8px}.secbar button{min-height:48px;font-size:16px;padding:8px 14px}.tbar{flex-wrap:nowrap;gap:6px}.tbar>button{min-height:48px;padding:8px 12px;font-size:15px}.seg button{min-height:44px;padding:6px 11px;font-size:15px}.gbar{padding:6px;gap:4px}.gbar button{min-height:44px;padding:6px 9px;font-size:14px}#hint{padding:9px 12px;font-size:15px}}
 #locate{position:absolute;right:12px;top:12px;z-index:800;min-height:48px;width:48px;padding:0;box-shadow:0 4px 14px #0004}
 </style>
 <div id="app">
@@ -143,7 +145,24 @@ td.r,th.r{text-align:right}
 .appt .nm{font-weight:800;font-size:16px}
 .appt .ad{font-size:14px;font-weight:500}
 .appt .jt{font-size:12px;color:var(--muted);font-weight:600}
-.handoff.ok{background:#e8f5ec;border-color:var(--accent)}
+.handoff.ok{background:#e8f5ec;border:2px solid var(--accent);color:#144a1f}
+.handoff.warn{background:#fff3f5;border:2px solid var(--warn);color:#7a1336}
+.handoff.warn b{color:#a61e4d}
+.handoff.busy{background:#eef6ff;border:2px solid #1c7ed6;color:#14487a}
+.handoff.busy b{color:#1864ab}
+.guide{background:#f5f7f5;border:1.5px solid #d5e2d7;border-radius:12px;padding:12px 14px;margin:8px 0 12px;font-size:15px;font-weight:600;color:var(--ink);line-height:1.35}
+.house.picked{border:2px solid var(--accent);background:#eef7ef}
+.seccard{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;background:#fff}
+.seccard.act{border-color:var(--accent);background:#f6fbf7}
+.seccard .top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.seccard .top .n{font-weight:800;font-size:17px;flex:1}
+.seccard .top .tot{font-weight:800;font-size:20px}
+.seccard .badge{font-size:12px;font-weight:800;padding:2px 8px;border-radius:20px;background:#d3f9d8;color:#1b6e2e}
+.seccard .parts{display:flex;flex-wrap:wrap;gap:6px}
+.newsec{width:100%;min-height:54px;font-size:17px;margin:10px 0 4px}
+.newsec-sub{font-size:13px;color:var(--muted);text-align:center;margin:0 0 8px}
+.stats.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stats.s3 b{font-size:24px}
 .facts .sub2{display:block;font-size:13px;font-weight:600;color:var(--muted)}
 
 .lbl.tap{cursor:pointer}
@@ -208,9 +227,9 @@ img.sig{max-width:420px;width:100%;border:1px solid var(--line);border-radius:8p
 <style>
 .over{position:fixed;inset:0;background:#fff;z-index:2000;overflow:auto;display:none}
 .overin{max-width:980px;margin:0 auto;padding:18px}
-.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.bar button{flex:1}
-@media(max-width:520px){.bar button{font-size:14px;padding:8px 6px}}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.bar button{flex:1 1 130px;white-space:nowrap}
+@media(max-width:520px){.bar button{font-size:15px;padding:10px 10px}#prodBar #sendBtn{flex:1 1 100%;min-height:52px;font-size:17px}}
 .ph{display:flex;align-items:flex-start;gap:16px;border-bottom:3px solid #111;padding-bottom:10px}
 .ph h1{margin:0;font-size:30px;line-height:1.05;flex:1}
 .stamp{font-weight:800;text-align:right}
@@ -255,7 +274,7 @@ img.sig{max-width:420px;width:100%;border:1px solid var(--line);border-radius:8p
 <div id="pinM" class="modal" role="dialog" aria-modal="true"><div class="mbox" id="mBox"></div></div><input type="file" id="pinF" accept="image/*" hidden>
 <div id="inst" class="over"><div class="overin" id="instB"></div></div>
 <div id="histv" class="over"><div class="overin" id="histB"></div></div>
-<div id="prod" class="over ov"><div class="overin"><div class="bar" id="prodBar"><button class="pri" id="sendBtn">Send to ServiceTitan</button><button id="copyBtn">Copy text</button><button id="printBtn">Print or save PDF</button><button id="prodClose">Back to sketch</button></div><div id="prodHead"></div><div id="prodMap"></div><p class="fine" style="margin:6px 0 0">Yellow: county property line (approximate). Orange: gates. Red numbers: flags. Labels show each section's length.</p><div id="prodBody"></div><div id="signArea"></div></div></div>
+<div id="prod" class="over ov"><div class="overin"><div class="bar" id="prodBar"><button class="go" id="sendBtn">Send to ServiceTitan</button><button id="copyBtn">Copy text</button><button id="printBtn">Print or save PDF</button><button id="prodClose">Back to sketch</button></div><div id="prodSendBanner" class="handoff" style="display:none;margin:0 0 14px"></div><div id="prodHead"></div><div id="prodMap"></div><p class="fine" style="margin:6px 0 0">Yellow: county property line (approximate). Orange: gates. Red numbers: flags. Labels show each section's length.</p><div id="prodBody"></div><div id="signArea"></div></div></div>
 
 <script src="vendor/leaflet.js"></script>
 <script src="vendor/supabase.js"></script>
@@ -364,7 +383,8 @@ const lbl=(ll,t,c='',off,tap)=>L.marker(ll,{interactive:!!tap,bubblingMouseEvent
 function nrm(a,b,px){const A=map.project(a,20),B=map.project(b,20);let x=-(B.y-A.y),y=B.x-A.x;const l=Math.hypot(x,y)||1;x/=l;y/=l;if(y>0||(y===0&&x>0)){x=-x;y=-y}return[x*px,y*px]}
 function segAt(r,f){let acc=0;for(let i=1;i<r.pts.length;i++){acc+=dFt(r.pts[i-1],r.pts[i]);if(acc>=f)return i}return r.pts.length-1}
 const gateNet=r=>job.gates.filter(g=>g.runId===r.id).reduce((s,g)=>s+gateOf(g.type).w,0);
-const lineName=id=>'Line '+letter(Math.max(0,job.runs.findIndex(r=>r.id===id)));
+const lineNum=id=>Math.max(0,job.runs.findIndex(r=>r.id===id))+1;
+const lineName=id=>'Section '+lineNum(id);
 const hasLine=()=>job.runs.some(r=>r.pts.length>1);
 const editing=()=>job.status!=='final'&&job.step===2;
 
@@ -376,7 +396,7 @@ function drawFence(group,interactive){
       L.polyline(r.pts,{color:'#000',weight:10,opacity:.65,interactive:false}).addTo(group);
       L.polyline(r.pts,{color:'#fff',weight:5,interactive:false}).addTo(group);
       for(let i=1;i<r.pts.length;i++){const tap=interactive&&editing()&&mode!=='gate'&&mode!=='flag',m=lbl(mid(r.pts[i-1],r.pts[i]),ft(segLen(r,i)),isMeas(r,i)?'ms':'',nrm(r.pts[i-1],r.pts[i],20),tap).addTo(group);if(tap)m.on('click',e=>{L.DomEvent.stop(e);openMeas(r.id,i)})}
-      if(many)lbl(r.pts[0],letter(ri),'rl',[0,-26]).addTo(group);
+      if(many)lbl(r.pts[0],'S'+(ri+1),'rl',[0,-26]).addTo(group);
     }else L.circleMarker(r.pts[0],{radius:7,color:'#000',weight:3,fillColor:'#fff',fillOpacity:1,interactive:false}).addTo(group);
     job.gates.filter(g=>g.runId===r.id).forEach(g=>{const gi=job.gates.indexOf(g),w=gateOf(g.type).w,s=slice(r,g.at-w/2,g.at+w/2),on=interactive&&g.id===selGate;
       L.polyline(s,{color:on?'#1c7ed6':'#000',weight:16,interactive:false}).addTo(group);L.polyline(s,{color:'#ff922b',weight:9,interactive:false}).addTo(group);
@@ -496,9 +516,12 @@ function setMode(m){
   mode=m;if(m!=='gate')selGate=selGate&&m==='idle'?null:selGate;
   const h=$('hint');let msg='';
   if(job.status!=='final'&&job.step===1&&!job.address)msg='Tap the customer\'s house';
-  if(m==='fence'){const r=job.runs.find(x=>x.id===drawing);msg=r&&r.pts.length?'Tap the next corner':'Tap where the fence starts'}
-  if(m==='gate')msg='Tap the fence where the gate goes';
-  if(m==='flag')msg='Tap the spot production needs to know about';
+  if(m==='fence'){const r=job.runs.find(x=>x.id===drawing),doneN=job.runs.filter(x=>x.pts.length>1).length;
+    if(r&&r.pts.length>=2)msg='Tap next corner — or tap Done with Section '+lineNum(r.id)+' below';
+    else if(r&&r.pts.length===1)msg='Tap the next corner of Section '+lineNum(r.id);
+    else msg=doneN?'Tap where Section '+(doneN+1)+' starts (separate run)':'Tap where Section 1 starts'}
+  if(m==='gate')msg='Tap right on a fence line to place a gate';
+  if(m==='flag')msg='Tap the problem spot on the map';
   h.textContent=msg;h.style.display=msg?'block':'none';
   map.getContainer().style.cursor=m==='idle'&&!(job.step===1)?'':'crosshair';renderTools();
   if(m==='fence'||m==='gate'||m==='flag'){const r=$('mapwrap').getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)$('mapwrap').scrollIntoView({behavior:'smooth',block:'start'})}
@@ -520,14 +543,22 @@ map.on('click',e=>{
 });
 
 // floating map tools
+function finishSection(){const r=job.runs.find(x=>x.id===drawing);const n=r?lineNum(r.id):job.runs.filter(x=>x.pts.length>1).length;
+  endLine();changed();setMode('fence');
+  if(n)toast('Section '+n+' saved. Tap the map to start Section '+(n+1)+', or tap Next.',3800)}
+function startNewSection(){endLine();setMode('fence');redraw();renderSide();toast('Tap the map where Section '+(job.runs.filter(x=>x.pts.length>1).length+1)+' starts.',3200)}
+function armConfirm(btn,label){if(btn.dataset.sure==='1')return true;btn.dataset.sure='1';btn.dataset.orig=btn.textContent;btn.textContent=label||'Tap again';
+  setTimeout(()=>{if(btn.dataset.sure==='1'){delete btn.dataset.sure;btn.textContent=btn.dataset.orig||btn.textContent}},4000);return false}
 function renderTools(){
   const t=$('tools');if(!editing()){t.innerHTML='';return}
   let h='';const g=job.gates.find(x=>x.id===selGate);
-  if(g)h+='<div class="gbar"><b>G'+(job.gates.indexOf(g)+1)+'</b>'+GATES.map(x=>'<button data-gt="'+x.id+'" class="'+(x.id===g.type?'on':'')+'">'+x.name+'</button>').join('')+'<button class="del" data-t="gdel">Delete</button><button class="pri" data-t="gok">OK</button></div>';
+  if(g)h+='<div class="gbar"><b>Gate G'+(job.gates.indexOf(g)+1)+'</b>'+GATES.map(x=>'<button data-gt="'+x.id+'" class="'+(x.id===g.type?'on':'')+'">'+x.name+'</button>').join('')+'<button class="del" data-t="gdel">Delete</button><button class="pri" data-t="gok">Done</button></div>';
   const r=job.runs.find(x=>x.id===drawing);
+  if(mode==='fence'&&r&&r.pts.length>=2){
+    h+='<div class="secbar"><button class="go" data-t="end">'+IC.check+' Done with Section '+lineNum(r.id)+'</button></div>';
+  }
   h+='<div class="tbar"><div class="seg"><button data-t="fence" class="'+(mode==='fence'?'on':'')+'">'+IC.line+' Fence</button><button data-t="gate" class="'+(mode==='gate'?'on':'')+'"'+(hasLine()?'':' disabled')+'>'+IC.gate+' Gate</button><button data-t="flag" class="'+(mode==='flag'?'on':'')+'">'+IC.flag+' Flag</button></div>'
-   +'<button data-t="undo" aria-label="Undo"'+(hist.length?'':' disabled')+'>'+IC.undo+'<span class="tx"> Undo</span></button>'
-   +(mode==='fence'&&r&&r.pts.length?'<button class="go" data-t="end">'+IC.check+' End line</button>':'')+'</div>';
+   +'<button data-t="undo" aria-label="Undo"'+(hist.length?'':' disabled')+'>'+IC.undo+' Undo</button></div>';
   t.innerHTML=h;
 }
 $('tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.t,g=job.gates.find(x=>x.id===selGate);
@@ -536,8 +567,8 @@ $('tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(a==='gate'){setMode('gate');redraw()}
   else if(a==='flag'){setMode('flag');redraw()}
   else if(a==='undo'){undo();refreshHint()}
-  else if(a==='end'){endLine();changed();refreshHint()}
-  else if(a==='gdel'&&g){snap();job.gates=job.gates.filter(x=>x!==g);selGate=null;changed()}
+  else if(a==='end'){finishSection()}
+  else if(a==='gdel'&&g){if(!armConfirm(b,'Tap again'))return;snap();job.gates=job.gates.filter(x=>x!==g);selGate=null;changed()}
   else if(a==='gok'){selGate=null;redraw();renderTools()}
 });
 
@@ -552,36 +583,70 @@ function renderSide(){
   let h='<div class="steps">'+STEPS.map((n,i)=>'<div '+(!fin&&i+1<s?'data-go="'+(i+1)+'" ':'')+'class="'+(i+1===s?'now':(i+1<s||fin)?'done':'')+'"><b>'+(i+1)+'</b>'+n+'</div>').join('')+'</div><div class="pane">';
   if(fin)h+='<div class="locked">Finalized '+esc(when(job.finalizedAt))+'. Locked for production.</div>';
   if(s===1){
-    h+='<h2>Which house?</h2>';
-    if(job.address)h+='<div class="house"><div class="ok">'+IC.check+'</div><div class="t"><div class="a">'+esc(job.address)+'</div>'+(job.stJob?'<div class="p"><b>Job #'+esc(job.stJob)+'</b>'+(job.customer?' · '+esc(job.customer):'')+'</div>':'')+'<div class="p">Wrong house? Tap the right one on the map.</div></div></div>';
-    else h+=user?'<p class="sub">Pick the appointment, or find the house yourself.</p>'+apptHtml():'<p class="sub">Use your location, search the address, or tap the house on the map.</p>';
-    if(job.hoOffer)h+='<div class="offer"><b>The homeowner already drew this yard</b>'+ft(job.hoOffer.ft||0)+' of fence, '+(job.hoOffer.gates||[]).length+' gate'+((job.hoOffer.gates||[]).length===1?'':'s')+(job.hoOffer.material?' · '+esc(job.hoOffer.material):'')+' · '+esc(day(job.hoOffer.at))+'<button class="go" data-a="house">Start from their drawing</button></div>';
-    h+='<div class="big2"><button class="'+(job.address||(user&&appts.length)?'ghost':'pri')+'" data-a="here">'+IC.pin+' Use my location</button></div>';
-    h+='<form class="srch" id="srch"><input id="q" placeholder="Search an address" autocomplete="off" enterkeyhint="search"><button type="submit">Go</button></form>';
-    h+='<div class="rowb"><button class="go" data-a="next"'+(job.address?'':' disabled')+'>Next: draw the fence</button></div>';
+    h+='<h2>Step 1: Pick the house</h2>';
+    if(job.address){
+      h+='<div class="house picked"><div class="ok">'+IC.check+'</div><div class="t"><div class="a">'+esc(job.address)+'</div>'+(job.stJob?'<div class="p"><b>Job #'+esc(job.stJob)+'</b>'+(job.customer?' · '+esc(job.customer):'')+'</div>':'')+'<div class="p">Wrong house? Tap the right one on the map.</div></div></div>';
+      if(job.hoOffer)h+='<div class="offer"><b>The homeowner already drew this yard</b>'+ft(job.hoOffer.ft||0)+' of fence, '+(job.hoOffer.gates||[]).length+' gate'+((job.hoOffer.gates||[]).length===1?'':'s')+(job.hoOffer.material?' · '+esc(job.hoOffer.material):'')+' · '+esc(day(job.hoOffer.at))+'<button class="go" data-a="house">Start from their drawing</button></div>';
+      h+='<div class="rowb"><button class="go" data-a="next" style="min-height:56px;font-size:18px">Next: Draw the fence →</button></div>';
+      h+='<div class="or">or pick a different house</div>';
+      h+='<form class="srch" id="srch"><input id="q" placeholder="Search an address" autocomplete="off" enterkeyhint="search"><button type="submit">Go</button></form>';
+      h+='<div class="big2" style="margin-top:8px"><button class="ghost" data-a="here">'+IC.pin+' Use my location</button></div>';
+    }else{
+      h+=user?'<p class="sub">Tap an appointment below, or search the address.</p>'+apptHtml():'<p class="sub">Use your location, search the address, or tap the house on the map.</p>';
+      h+='<div class="big2"><button class="'+(user&&appts.length?'ghost':'pri')+'" data-a="here">'+IC.pin+' Use my location</button></div>';
+      h+='<form class="srch" id="srch"><input id="q" placeholder="Search an address" autocomplete="off" enterkeyhint="search"><button type="submit">Go</button></form>';
+      h+='<div class="rowb"><button class="go" data-a="next" disabled>Next: Draw the fence →</button></div>';
+    }
   }
   if(s===2){
-    h+='<h2>Draw the fence</h2><p class="sub"><b>Fence:</b> tap each corner. <b>Gate:</b> tap the fence where it goes. <b>Flag:</b> tap a problem spot and add a photo. Drag a white dot to move a corner.</p>';
-    h+='<div class="stats"><div>Fence<b>'+ft(t.fence)+'</b></div><div>Gates<b>'+job.gates.length+'</b></div></div>';
     const lines=job.runs.filter(r=>r.pts.length>1);
+    const activeRun=job.runs.find(x=>x.id===drawing);
+    let guideMsg='';
+    if(mode==='gate')guideMsg='Tap right on any fence line on the map to place a gate.';
+    else if(mode==='flag')guideMsg='Tap any problem spot on the map to drop a flag and photo.';
+    else if(activeRun&&activeRun.pts.length>=2)guideMsg='Keep tapping corners for Section '+lineNum(activeRun.id)+'. Building or gap in the way? Tap "Done with Section '+lineNum(activeRun.id)+'" to stop here.';
+    else if(activeRun&&activeRun.pts.length===1)guideMsg='Tap the next corner of Section '+lineNum(activeRun.id)+' on the map.';
+    else if(lines.length)guideMsg='Section '+lines.length+' saved. Tap the map to start Section '+(lines.length+1)+', add a gate, or tap Next.';
+    else guideMsg='Tap the map where Section 1 starts, then tap each corner.';
+    h+='<h2>Step 2: Draw the fence</h2><div class="guide">'+esc(guideMsg)+'</div>';
+    h+='<div class="stats s3"><div>Fence<b>'+ft(t.fence)+'</b></div><div>Sections<b>'+lines.length+'</b></div><div>Gates<b>'+job.gates.length+'</b></div></div>';
+    if(mode==='fence'&&activeRun&&activeRun.pts.length>=2){
+      h+='<button class="go newsec" data-a="endsec">'+IC.check+' Done with Section '+lineNum(activeRun.id)+'</button><p class="newsec-sub">Stops this section so you can start another one (e.g. around a building).</p>';
+    }else if(lines.length){
+      h+='<button class="pri newsec" data-a="newsec">+ Start Section '+(lines.length+1)+'</button><p class="newsec-sub">Building or gap in the way? Start a separate section.</p>';
+    }
+    if(lines.length){
+      h+='<h3 class="lh">Fence sections <span>· tap a length to type measured ft</span></h3>';
+      h+=lines.map(r=>{const isAct=r.id===drawing;return'<div class="seccard'+(isAct?' act':'')+'"><div class="top"><span class="n">'+esc(lineName(r.id))+(isAct?' <span class="badge">Drawing</span>':'')+'</span><span class="tot">'+ft(runLen(r))+'</span><button class="del" data-delrun="'+r.id+'">Delete</button></div><div class="parts">'+r.pts.slice(1).map((p,i)=>'<button class="sec'+(isMeas(r,i+1)?' ms':'')+'" data-meas="'+r.id+'" data-i="'+(i+1)+'">'+ft(segLen(r,i+1))+'</button>').join('')+'</div></div>'}).join('');
+    }
     if(job.gates.length)h+='<h3 class="lh">Gates</h3>'+job.gates.map((g,gi)=>'<div class="li" data-selgate="'+g.id+'"><span class="n">G'+(gi+1)+'</span><span class="d">'+gateOf(g.type).name+' · '+esc(lineName(g.runId))+'</span><span class="chev">Change</span></div>').join('');
     if(pins().length)h+='<h3 class="lh">Flags</h3>'+pinRows();
-    if(lines.length)h+='<h3 class="lh">Fence lines <span>· tap a length to type the measured number</span></h3>'+lines.map(r=>'<div class="li"><span class="n">'+esc(lineName(r.id))+'</span><span class="d">'+r.pts.slice(1).map((p,i)=>'<button class="sec'+(isMeas(r,i+1)?' ms':'')+'" data-meas="'+r.id+'" data-i="'+(i+1)+'">'+ft(segLen(r,i+1))+'</button>').join(' ')+' = <b>'+ft(runLen(r))+'</b></span><button class="del" data-delrun="'+r.id+'">Delete</button></div>').join('');
     if(job.parcel)h+='<label class="tog"><input type="checkbox" id="fSnap"'+(job.snapLine!==false?' checked':'')+'><span>Follow the property line<span class="hintx">Taps near the yellow line snap to it and follow its corners.</span></span></label>';
-    h+='<div class="rowb"><button data-a="back1" class="ghost">Back</button><button class="go" data-a="next"'+(hasLine()?'':' disabled')+'>Next: finish</button></div>';
+    h+='<div class="rowb"><button data-a="back1" class="ghost">Back</button><button class="go" data-a="next"'+(hasLine()?'':' disabled')+'>Next: Finish →</button></div>';
   }
   if(s===3){
-    h+='<h2>'+(fin?'Ready for production':'Review and finish')+'</h2><p class="sub">'+esc(job.address)+'</p>';
-    h+='<div class="stats"><div>Fence<b>'+ft(t.fence)+'</b></div><div>Gates<b>'+job.gates.length+'</b></div></div>';
+    const lines=job.runs.filter(r=>r.pts.length>1);
+    h+='<h2>'+(fin?'Ready to send':'Step 3: Review & finish')+'</h2><p class="sub">'+esc(job.address)+'</p>';
+    h+='<div class="stats s3"><div>Fence<b>'+ft(t.fence)+'</b></div><div>Sections<b>'+lines.length+'</b></div><div>Gates<b>'+job.gates.length+'</b></div></div>';
     if(t.gates.length)h+='<p class="sub" style="margin:8px 0 0">'+t.gates.map(x=>x.n+' × '+x.name).join(' · ')+'</p>';
+    if(fin){
+      h+=sendBannerHtml();
+      h+='<div class="rowb"><button class="'+(sendOk()?'ghost':'go')+'" data-a="sendst"'+(sending?' disabled':'')+' style="min-height:56px;font-size:17px">'+esc(sendBtnText())+'</button></div>';
+      h+='<div class="rowb"><button class="ghost" data-a="prod">Production sheet</button><button class="ghost" data-a="copyst">Copy text</button></div>';
+    }
     if(pins().length)h+='<h3 class="lh">Flags for production</h3>'+pinRows();
     if(job.yard&&job.yard.stale)h+='<div class="empty">The fence changed after the yard picture was made. Update the picture to put it back on the sheet.</div>';
     else if(job.yard)h+='<img class="ypic" style="margin-top:12px;max-height:200px;object-fit:cover" alt="Fence drawn on a photo of the yard" data-ph="'+job.yard.pic+'">';
-    if(!fin)h+='<div class="rowb"><button class="ghost" data-a="yard">'+(job.yard?(job.yard.stale?'Update the yard picture':'Change the yard picture'):'Show it in the yard')+'</button>'+(job.yard?'<button class="del" data-a="yarddel" style="flex:0 0 auto">Remove</button>':'')+'</div>';
-    h+='<label for="fNotes">Notes for production</label><textarea id="fNotes" rows="3"'+(fin?' disabled placeholder="None">':' placeholder="Fence style and height, old fence to remove, dog in yard…">')+esc(job.notes)+'</textarea>';
+    h+='<label for="fNotes">Notes for crew (optional)</label><textarea id="fNotes" rows="3"'+(fin?' disabled placeholder="None">':' placeholder="Old fence to remove, gate swing, dog in yard…">')+esc(job.notes)+'</textarea>';
     h+=job.signature?'<div class="signed">'+IC.check+' Approved by '+esc(job.signature.name||'homeowner')+' · '+esc(when(job.signature.at))+'</div>':(fin?'':'<div class="rowb"><button class="pri" data-a="sign">Homeowner sign-off</button></div>');
-    if(!fin)h+='<div class="rowb"><button data-a="back2" class="ghost">Back</button><button class="go" data-a="final">Finalize</button></div><div class="rowb"><button class="link" data-a="prod">Preview the production sheet</button></div>';
-    else h+='<div class="handoff'+(sendOk()?' ok':'')+'"><b>'+(sendOk()?'Sent to ServiceTitan':'Last step: send it to ServiceTitan')+'</b>'+esc(sendLine())+'</div><div class="rowb"><button class="'+(sendOk()?'ghost':'go')+'" data-a="sendst"'+(sending?' disabled':'')+'>'+(sending?'Sending…':sendOk()?'Send again':'Send to ServiceTitan')+'</button></div><div class="rowb"><button class="ghost" data-a="prod">Production sheet</button><button class="ghost" data-a="copyst">Copy text</button></div><div class="rowb"><button class="'+(job.built&&job.built.done?'ghost':'pri')+'" data-a="inst">'+(job.built&&job.built.done?'Installed '+esc(day(job.built.at))+' · open':'Install day check')+'</button></div><div class="rowb"><button class="link" data-a="reopen">Reopen to make changes</button></div>';
+    if(!fin){
+      h+='<div class="rowb"><button data-a="back2" class="ghost">Back</button><button class="go" data-a="final" style="min-height:56px;font-size:17px">Finalize sketch</button></div>';
+      h+='<div class="rowb"><button class="ghost" data-a="yard">'+(job.yard?(job.yard.stale?'Update yard picture':'Change yard picture'):'Show it in the yard')+'</button>'+(job.yard?'<button class="del" data-a="yarddel" style="flex:0 0 auto">Remove</button>':'')+'</div>';
+      h+='<div class="rowb"><button class="link" data-a="prod">Preview production sheet</button></div>';
+    }else{
+      h+='<div class="rowb"><button class="'+(job.built&&job.built.done?'ghost':'pri')+'" data-a="inst">'+(job.built&&job.built.done?'Installed '+esc(day(job.built.at))+' · open':'Install day check')+'</button></div>';
+      h+='<div class="rowb"><button class="link" data-a="reopen">Reopen to make changes</button></div>';
+    }
   }
   if(s===3&&(job.log||[]).length)h+='<div class="rowb"><button class="link" data-a="hist">Change history</button></div>';
   h+='</div>';
@@ -611,16 +676,18 @@ side.addEventListener('click',e=>{
   else if(a==='copyst')copyST();
   else if(a==='sendst')sendST();
   else if(a==='final'){job.status='final';job.finalizedAt=new Date().toISOString();logEv('finalized');selGate=null;setMode('idle');redraw();save(true);renderSide();openProd();toast('Finalized. Now send it to ServiceTitan.')}
-  else if(a==='reopen'){logEv('reopened');job.status='draft';job.finalizedAt=null;save(true);goStep(2);toast('Reopened. Finalize again when done.')}
+  else if(a==='endsec')finishSection();
+  else if(a==='newsec')startNewSection();
+  else if(a==='reopen'){if(!armConfirm(b,'Tap again to reopen'))return;logEv('reopened');job.status='draft';job.finalizedAt=null;save(true);goStep(2);toast('Reopened. Finalize again when done.')}
   else if(a==='prod')openProd();
   else if(a==='yard')openYard();
-  else if(a==='yarddel'){if(d.sure){dropPhoto(job.yard.photo);dropPhoto(job.yard.pic);job.yard=null;save();renderSide()}else{d.sure=1;b.textContent='Tap again'}}
+  else if(a==='yarddel'){if(!armConfirm(b,'Tap again'))return;dropPhoto(job.yard.photo);dropPhoto(job.yard.pic);job.yard=null;save();renderSide()}
   else if(a==='inst')openInst();
   else if(a==='hist')openHist();
   else if(a==='house')useHomeowner();
   else if(a==='sign'){openProd();setTimeout(()=>{const el=$('signArea');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},250)}
   else if(d.meas){openMeas(d.meas,+d.i)}
-  else if(d.delrun){if(d.sure){snap();job.gates=job.gates.filter(g=>g.runId!==d.delrun);job.runs=job.runs.filter(r=>r.id!==d.delrun);if(drawing===d.delrun)drawing=null;changed()}else{d.sure=1;b.textContent='Tap again'}}
+  else if(d.delrun){if(!armConfirm(b,'Tap again'))return;snap();job.gates=job.gates.filter(g=>g.runId!==d.delrun);job.runs=job.runs.filter(r=>r.id!==d.delrun);if(drawing===d.delrun)drawing=null;changed()}
 });
 
 // production sheet
@@ -644,13 +711,13 @@ function openProd(){
   $('prodHead').innerHTML='<div class="ph"><h1>Fence Panda<br>production sketch</h1><div class="stamp'+(fin?'':' d')+'">'+(fin?'FINAL<br>'+esc(day(job.finalizedAt)):'DRAFT<br>Not finalized')+'</div></div>'+
    '<div class="facts"><div>Address<b>'+esc(job.address||'—')+'</b>'+(job.customer||job.stJob?'<span class="sub2">'+esc(job.customer||'')+(job.stJob?(job.customer?' · ':'')+'Job #'+esc(job.stJob):'')+'</span>':'')+'</div><div>Parcel ID<b>'+esc(job.parcelId||'—')+'</b></div><div>Sales rep<b>'+esc(job.rep||'—')+'</b></div><div class="x">Fence<b>'+ft(t.fence)+'</b></div><div class="x">Gates<b>'+job.gates.length+'</b></div></div>';
   const lines=job.runs.filter(r=>r.pts.length>1);
-  let b='<h3>Fence lines</h3><table><tr><th>Line</th><th>Sections</th><th class="r">Total</th></tr>'+lines.map(r=>'<tr><td><b>'+esc(lineName(r.id))+'</b></td><td>'+r.pts.slice(1).map((p,i)=>ft(segLen(r,i+1))+(isMeas(r,i+1)?' <span class="mk">measured</span>':'')).join(' + ')+'</td><td class="r"><b>'+ft(runLen(r))+'</b></td></tr>').join('')+'<tr><td colspan="2"><b>Fence total</b> (gate openings taken out)</td><td class="r"><b>'+ft(t.fence)+'</b></td></tr></table>';
+  let b='<h3>Fence sections</h3><table><tr><th>Section</th><th>Parts</th><th class="r">Total</th></tr>'+lines.map(r=>'<tr><td><b>'+esc(lineName(r.id))+'</b></td><td>'+r.pts.slice(1).map((p,i)=>ft(segLen(r,i+1))+(isMeas(r,i+1)?' <span class="mk">measured</span>':'')).join(' + ')+'</td><td class="r"><b>'+ft(runLen(r))+'</b></td></tr>').join('')+'<tr><td colspan="2"><b>Fence total</b> (gate openings taken out)</td><td class="r"><b>'+ft(t.fence)+'</b></td></tr></table>';
   b+='<h3>Gates</h3><table><tr><th>Gate</th><th>Size</th><th>Location</th></tr>'+(job.gates.map((g,i)=>'<tr><td><b>G'+(i+1)+'</b></td><td>'+gateOf(g.type).name+'</td><td>'+esc(lineName(g.runId))+', centered '+ft(gateFt(g))+' from the start</td></tr>').join('')||'<tr><td colspan="3">No gates</td></tr>')+'</table>';
   if(pins().length)b+='<h3>Flags</h3><div class="pgrid">'+pins().map((p,i)=>'<figure>'+(p.photo?'<img alt="" data-ph="'+p.photo+'">':'')+'<figcaption><span class="pn">'+(i+1)+'</span><span>'+esc(pinText(p))+'</span></figcaption></figure>').join('')+'</div>';
   if(job.yard&&!job.yard.stale)b+='<h3>In the yard</h3><img class="ypic" alt="Fence drawn on a photo of the yard" data-ph="'+job.yard.pic+'"><p class="fine">Illustration only. Color, height and exact placement can differ from the finished fence.</p>';
   if(job.built)b+='<h3>Install check</h3><p>'+(job.built.done?'Installed '+esc(when(job.built.at))+(job.built.by?' by '+esc(job.built.by):''):'Started, not finished')+esc(builtText())+'</p>';
   b+='<h3>Notes</h3><p>'+esc(job.notes||'None')+'</p><p class="fine">Lengths marked "measured" were typed in by the rep. Others come from satellite photos and county property lines, which can be off by a few feet. Find the pins and measure on site before ordering. Fence Panda · (260) 330-7770</p>';
-  $('prodBody').innerHTML=b;fillPhotos($('prodBody'));$('prodBar').querySelectorAll('button').forEach(x=>x.style.display=viewing&&x.id!=='prodClose'&&x.id!=='printBtn'?'none':'');$('prodClose').textContent=viewing?'Back to history':'Back to sketch';renderSign();$('prod').style.display='block';$('prod').scrollTop=0;
+  $('prodBody').innerHTML=b;fillPhotos($('prodBody'));$('prodBar').querySelectorAll('button').forEach(x=>x.style.display=viewing&&x.id!=='prodClose'&&x.id!=='printBtn'?'none':'');$('prodClose').textContent=viewing?'Back to history':'Back to sketch';renderProdSend();renderSign();$('prod').style.display='block';$('prod').scrollTop=0;
   if(!pmap){pmap=L.map('prodMap',{zoomControl:false,maxZoom:22});sat().addTo(pmap);pmap.g=L.layerGroup().addTo(pmap)}
   pmap.invalidateSize();pmap.g.clearLayers();
   if(job.parcel)L.geoJSON(job.parcel,{style:{color:'#ffd43b',weight:3,fill:false}}).addTo(pmap.g);
@@ -669,14 +736,29 @@ $('copyBtn').onclick=copyST;
 let sending=false,pdfLib=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const sendOk=()=>/^(job|customer):/.test(job.sendResult||'');
-function sendLine(){const r=job.sendResult||'';
-  if(sending)return 'Making the PDF and sending it. This takes about 20 seconds.';
-  let m=r.match(/^job:(\d+)(:pdf)?/);if(m)return 'Note posted on job #'+m[1]+(m[2]?' with the PDF attached':'')+(job.sentAt?' · '+when(job.sentAt):'')+'.';
-  m=r.match(/^customer:(\d+)/);if(m)return 'No open job was found, so the note went on the customer record. Attach the PDF to the job by hand.';
-  if(/^not-found/.test(r))return 'Not sent: '+r.replace(/^not-found:\s*/,'')+'. Use Copy text instead.';
-  if(r==='pending')return 'Sent. ServiceTitan is still working on it. Check the job in a minute.';
-  if(/^error/.test(r))return 'Could not send ('+r.replace(/^error:\s*/,'')+'). Try again or use Copy text.';
-  return job.stJob?'Posts the sketch on job #'+job.stJob+' and attaches the PDF.':'Posts the sketch on the matching ServiceTitan job and attaches the PDF.'}
+function sendState(){
+  const r=job.sendResult||'';
+  if(sending)return{cls:'busy',title:'Sending to ServiceTitan…',body:'Making the PDF and looking up the job. Wait about 20 seconds.'};
+  let m=r.match(/^job:(\d+)(:pdf)?/);
+  if(m)return{cls:'ok',title:'Sent to ServiceTitan (Job #'+m[1]+')',body:'Pinned note posted on job #'+m[1]+(m[2]?' with the PDF attached':'')+(job.sentAt?' · '+when(job.sentAt):'')+'.'};
+  m=r.match(/^customer:(\d+)/);
+  if(m)return{cls:'ok',title:'Sent to customer record (#'+m[1]+')',body:'No open job was found, so the note went on the customer record. Attach the PDF to the job by hand.'};
+  if(/^not-found/.test(r))return{cls:'warn',title:'Not sent — not found in ServiceTitan',body:r.replace(/^not-found:\s*/,'')+'. Nothing was posted. Call the office or tap Copy text to paste it into the job.'};
+  if(r==='pending')return{cls:'warn',title:'Not confirmed by ServiceTitan yet',body:'We sent the request, but ServiceTitan has not confirmed it yet. Check the job in a minute, or call the office / tap Copy text.'};
+  if(/^error/.test(r))return{cls:'warn',title:'Not sent — send failed',body:'Could not send ('+r.replace(/^error:\s*/,'')+'). Check your signal and try again, or tap Copy text.'};
+  return{cls:'',title:'Last step: send to ServiceTitan',body:job.stJob?'Posts the sketch on job #'+job.stJob+' and attaches the PDF.':'Posts the sketch on the matching ServiceTitan job and attaches the PDF.'};
+}
+const sendLine=()=>{const s=sendState();return s.cls==='ok'||s.cls==='busy'||s.cls===''?s.body:s.title+': '+s.body};
+const sendBtnText=()=>sending?'Sending…':sendOk()?'Sent ✓ (Send again)':(/^(not-found|error|pending)/.test(job.sendResult||'')?'Try sending again':'Send to ServiceTitan');
+const sendBannerHtml=()=>{const s=sendState();return'<div class="handoff'+(s.cls?' '+s.cls:'')+'"><b>'+esc(s.title)+'</b>'+esc(s.body)+'</div>'};
+function renderProdSend(){
+  const btn=$('sendBtn'),ban=$('prodSendBanner');if(!btn||!ban)return;
+  btn.disabled=sending;btn.textContent=sendBtnText();
+  btn.className=sendOk()?'ghost':'go';
+  const show=!viewing&&(job.status==='final')&&(sending||!!job.sendResult);
+  if(show){const s=sendState();ban.className='handoff'+(s.cls?' '+s.cls:'');ban.innerHTML='<b>'+esc(s.title)+'</b>'+esc(s.body);ban.style.display='block'}
+  else ban.style.display='none';
+}
 function loadJsPDF(){if(window.jspdf)return Promise.resolve(window.jspdf);if(pdfLib)return pdfLib;
   pdfLib=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='vendor/jspdf.umd.min.js';sc.onload=()=>res(window.jspdf);sc.onerror=()=>{pdfLib=null;rej(new Error('could not load the PDF maker'))};document.head.appendChild(sc)});return pdfLib}
 const loadImg=src=>new Promise(res=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src;setTimeout(()=>res(null),8000)});
@@ -705,7 +787,7 @@ async function mapImage(W,H){
   const off=(a,b,d)=>{let nx=-(b[1]-a[1]),ny=b[0]-a[0];const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;if(ny>0||(ny===0&&nx>0)){nx=-nx;ny=-ny}return[nx*d,ny*d]};
   const many=job.runs.filter(r=>r.pts.length>1).length>1;
   job.runs.forEach((r,ri)=>{if(r.pts.length<2)return;for(let i=1;i<r.pts.length;i++){const a=T(r.pts[i-1]),b=T(r.pts[i]),o=off(a,b,20);tag(ft(segLen(r,i)),(a[0]+b[0])/2+o[0],(a[1]+b[1])/2+o[1],isMeas(r,i)?'#d3f9d8':'#fff','#111')}
-    if(many){const a=T(r.pts[0]);tag(letter(ri),a[0],a[1]-26,'#111','#fff')}});
+    if(many){const a=T(r.pts[0]);tag('S'+(ri+1),a[0],a[1]-26,'#111','#fff')}});
   job.gates.forEach((g,gi)=>{const r=job.runs.find(v=>v.id===g.runId);if(!r)return;const si=segAt(r,g.at),a=T(r.pts[si-1]),b=T(r.pts[si]),o=off(a,b,22),m=T(pointAt(r,g.at));tag('G'+(gi+1)+' '+gateOf(g.type).name,m[0]-o[0],m[1]-o[1],'#ff922b','#111')});
   pins().forEach((p,i)=>{const [u,v]=T(p.ll);x.beginPath();x.arc(u,v,14,0,7);x.fillStyle='#c92a2a';x.fill();x.lineWidth=2.5;x.strokeStyle='#fff';x.stroke();x.fillStyle='#fff';x.font='bold 16px Helvetica, Arial, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(i+1),u,v+1)});
   return c.toDataURL('image/jpeg',0.85)}
@@ -727,7 +809,7 @@ async function buildPdf(){
   y+=8;const iw=W-2*M,ih=iw*0.54,img=await mapImage(1200,Math.round(1200*0.54));
   if(img){d.addImage(img,'JPEG',M,y,iw,ih);d.setLineWidth(1);d.rect(M,y,iw,ih);y+=ih+12}
   d.setFont('helvetica','normal');d.setFontSize(8.5);d.setTextColor(90);d.text('Yellow: county property line (approximate). Orange: gates. Red: flags. Green lengths: measured on site. White: from satellite.',M,y);d.setTextColor(0);y+=6;
-  head('Fence lines');
+  head('Fence sections');
   job.runs.filter(r=>r.pts.length>1).forEach(r=>para(lineName(r.id)+':  '+r.pts.slice(1).map((p,i)=>ft(segLen(r,i+1))+(isMeas(r,i+1)?' (measured)':'')).join(' + ')+'  =  '+ft(runLen(r))));
   d.setFont('helvetica','bold');para('Total fence: '+ft(t.fence)+' (gate openings taken out)');d.setFont('helvetica','normal');
   head('Gates');if(!job.gates.length)para('No gates');job.gates.forEach((g,i)=>para('G'+(i+1)+':  '+gateOf(g.type).name+',  '+lineName(g.runId)+', centered '+ft(gateFt(g))+' from the start'));
@@ -745,18 +827,24 @@ async function sendST(){
   if(job.status!=='final'){toast('Finalize the sketch first');return}
   if(!sb||!user){toast('Sign in to send to ServiceTitan');return}
   if(!navigator.onLine){toast('No signal. Send it when you are back online, or use Copy text.',5000);return}
-  if(sending)return;sending=true;renderSide();
+  if(sending)return;
+  const prevSentAt=job.sentAt||null;
+  sending=true;$('toast').style.display='none';renderSide();renderProdSend();
   try{
     const blob=await buildPdf(),path=job.id+'/'+Date.now()+'.pdf';
     const up=await sb.storage.from('sketch-pdfs').upload(path,blob,{contentType:'application/pdf',upsert:true});if(up.error)throw new Error(up.error.message||'upload failed');
     const sg=await sb.storage.from('sketch-pdfs').createSignedUrl(path,60*60*24*14);if(sg.error)throw new Error(sg.error.message||'link failed');
-    job.pdfUrl=sg.data.signedUrl;job.sendReq=new Date().toISOString();job.sendResult=null;job.sentAt=null;save(true);
+    job.pdfUrl=sg.data.signedUrl;job.sendReq=new Date().toISOString();job.sendResult=null;job.sentAt=null;
+    const reqMs=new Date(job.sendReq).getTime();
+    job.updated=job.sendReq;saveAll([job,...loadAll().filter(x=>x.id!==job.id)]);
+    const {error:upErr}=await sb.from('sketches').upsert({id:job.id,status:job.status,customer:job.customer||null,address:job.address||null,parcel_id:job.parcelId||null,rep:job.rep||null,finalized_at:job.finalizedAt,st_job:job.stJob||null,send_requested_at:job.sendReq,pdf_url:job.pdfUrl,summary:summaryFor(job),data:job,updated_at:job.updated});
+    if(upErr)throw new Error(upErr.message||'could not start send');
     for(let i=0;i<25;i++){await sleep(i?3000:4000);
       const {data}=await sb.from('sketches').select('send_result,sent_at').eq('id',job.id).single();
-      if(data&&data.sent_at&&new Date(data.sent_at)>=new Date(job.sendReq)){job.sendResult=data.send_result;job.sentAt=data.sent_at;break}}
+      if(data&&data.sent_at&&data.sent_at!==prevSentAt&&new Date(data.sent_at).getTime()>=reqMs-120000){job.sendResult=data.send_result;job.sentAt=data.sent_at;break}}
     if(!job.sendResult)job.sendResult='pending';
   }catch(e){job.sendResult='error: '+String((e&&e.message)||e).slice(0,120)}
-  sending=false;save();renderSide();if($('prod').style.display==='block')$('sendBtn').textContent=sendOk()?'Sent ✓':'Send to ServiceTitan';toast(sendLine(),6000)}
+  sending=false;save();renderSide();renderProdSend();toast(sendState().title,5000)}
 $('sendBtn').onclick=()=>{if(job.status!=='final'){toast('Finalize the sketch first');return}sendST()};
 
 // ---- ServiceTitan appointments (Zapier copies today's and tomorrow's into Supabase when asked)
@@ -803,7 +891,7 @@ async function pickAppt(id){const a=appts.find(x=>x.id===id);if(!a)return;
 // ---- typed measurements
 let mRun=null,mI=0;
 function openMeas(runId,i){const r=job.runs.find(x=>x.id===runId);if(!r||job.status==='final')return;mRun=runId;mI=i;
-  $('mT').textContent=lineName(runId)+', section '+i;$('mS').textContent='Satellite says '+ft(dFt(r.pts[i-1],r.pts[i]))+'. Type what you measured.';
+  $('mT').textContent=lineName(runId)+', part '+i;$('mS').textContent='Satellite says '+ft(dFt(r.pts[i-1],r.pts[i]))+'. Type what you measured.';
   $('mIn').value=isMeas(r,i)?r.meas[i]:'';$('mSat').style.display=isMeas(r,i)?'':'none';$('meas').style.display='flex';setTimeout(()=>$('mIn').focus(),50)}
 const closeMeas=()=>{$('meas').style.display='none';$('mIn').blur()};
 $('mForm').addEventListener('submit',e=>{e.preventDefault();const v=parseFloat(String($('mIn').value).replace(/[^0-9.]/g,''));
@@ -898,7 +986,7 @@ $('mBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
   if(b.dataset.tag){pinD.tag=pinD.tag===b.dataset.tag?'':b.dataset.tag;renderPin();return}
   if(a==='ph')$('pinF').click();
   if(a==='x'){if(pinD.photo&&pinD.photo!==pinD.was)dropPhoto(pinD.photo);closePin()}
-  if(a==='del'){dropPhoto(pinD.was);if(pinD.photo!==pinD.was)dropPhoto(pinD.photo);job.pins=pins().filter(p=>p.id!==pinD.id);closePin();redraw();save();renderSide()}
+  if(a==='del'){if(!armConfirm(b,'Tap again'))return;dropPhoto(pinD.was);if(pinD.photo!==pinD.was)dropPhoto(pinD.photo);job.pins=pins().filter(p=>p.id!==pinD.id);closePin();redraw();save();renderSide()}
   if(a==='ok'){const p={id:pinD.id,ll:pinD.ll,tag:pinD.tag,note:pinD.note.trim(),photo:pinD.photo};if(pinD.was&&pinD.was!==pinD.photo)dropPhoto(pinD.was);
     if(pinD.isNew)pins().push(p);else job.pins=pins().map(x=>x.id===p.id?p:x);closePin();redraw();save();renderSide()}});
 $('pinF').onchange=async()=>{const f=$('pinF').files[0];$('pinF').value='';if(!f||!pinD)return;const me=pinD;
