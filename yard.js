@@ -19,18 +19,22 @@ const STYLES=[
  {pkg:4,id:'blackchain5',priceId:'blackchain',group:'Chain link',name:'5 ft black chain link',short:'5 ft black chain link',hs:[5],kind:'mesh',c:[32,33,35],swatch:'#3a3c3e',gap:10,lead:'Black chain link'},
  {pkg:5,id:'cedar4',priceId:null,group:'Cedar',name:'4 ft cedar privacy',short:'4 ft cedar',hs:[4],kind:'board',c:[178,126,80],swatch:'#b27e50',gap:8,lead:'Cedar'},
  {pkg:6,id:'cedar6',priceId:'cedar',group:'Cedar',name:'6 ft cedar privacy',short:'6 ft cedar',hs:[6],kind:'board',c:[178,126,80],swatch:'#b27e50',gap:8,lead:'Cedar',info:'Steel posts boxed in cedar'},
- {pkg:7,id:'whitevinyl',priceId:'whitevinyl',group:'Vinyl',name:'6 ft white vinyl privacy',short:'6 ft white vinyl',hs:[6],kind:'vinyl',c:[226,227,224],swatch:'#f1f0eb',gap:8,lead:'White vinyl',brand:'Homeland Vinyl'},
+ {pkg:7,id:'whitevinyl',priceId:'whitevinyl',group:'Vinyl',name:'6 ft white vinyl privacy',short:'6 ft white vinyl',hs:[6],kind:'vinyl',c:[232,229,221],swatch:'#e8e5dd',gap:8,lead:'White vinyl',brand:'Homeland Vinyl',colorName:'White'},
  {pkg:8,id:'aluminum4',priceId:'aluminum',group:'Metal',name:'4 ft black aluminum flat top',short:'4 ft aluminum flat top',hs:[4],kind:'rail',c:[30,31,33],swatch:'#1e1f21',gap:6,lead:'Black aluminum flat top'},
- // Package 9: 6 ft color vinyl privacy. Both colors below are unconfirmed.
- {pkg:9,id:'adobevinyl',priceId:'adobevinyl',group:'Vinyl',name:'6 ft Adobe color vinyl privacy',short:'6 ft Adobe vinyl',hs:[6],kind:'vinyl',c:[158,144,108],swatch:'#9e906c',gap:8,lead:'Color vinyl (Adobe)',brand:'Homeland Vinyl',confirmed:false},
- {pkg:9,id:'darkgrayvinyl',priceId:'darkgrayvinyl',group:'Vinyl',name:'6 ft Dark Gray color vinyl privacy',short:'6 ft dark gray vinyl',hs:[6],kind:'vinyl',c:[98,101,101],swatch:'#626565',gap:8,lead:'Color vinyl (Dark Gray)',brand:'Homeland Vinyl',confirmed:false},
+ // Package 9: 6 ft color vinyl privacy. Colors sampled from Homeland Vinyl and Tru Fence Supply swatches.
+ {pkg:9,id:'tanvinyl',priceId:'tanvinyl',group:'Vinyl',name:'6 ft Tan color vinyl privacy',short:'6 ft Tan vinyl',hs:[6],kind:'vinyl',c:[203,180,149],swatch:'#cbb495',gap:8,lead:'Color vinyl (Tan)',brand:'Homeland Vinyl',confirmed:true,colorName:'Tan'},
+ {pkg:9,id:'sandvinyl',priceId:'sandvinyl',group:'Vinyl',name:'6 ft Sand color vinyl privacy',short:'6 ft Sand vinyl',hs:[6],kind:'vinyl',c:[228,213,183],swatch:'#e4d5b7',gap:8,lead:'Color vinyl (Sand)',brand:'Homeland Vinyl',confirmed:true,colorName:'Sand'},
+ {pkg:9,id:'adobevinyl',priceId:'adobevinyl',group:'Vinyl',name:'6 ft Adobe color vinyl privacy',short:'6 ft Adobe vinyl',hs:[6],kind:'vinyl',c:[156,140,105],swatch:'#9c8c69',gap:8,lead:'Color vinyl (Adobe)',brand:'Homeland Vinyl',confirmed:true,colorName:'Adobe'},
+ {pkg:9,id:'lightgrayvinyl',priceId:'lightgrayvinyl',group:'Vinyl',name:'6 ft Light Gray color vinyl privacy',short:'6 ft Light Gray vinyl',hs:[6],kind:'vinyl',c:[156,156,156],swatch:'#9c9c9c',gap:8,lead:'Color vinyl (Light Gray)',brand:'Homeland Vinyl',confirmed:true,colorName:'Light Gray'},
+ {pkg:9,id:'ashgrayvinyl',priceId:'ashgrayvinyl',group:'Vinyl',name:'6 ft Ash Gray color vinyl privacy',short:'6 ft Ash Gray vinyl',hs:[6],kind:'vinyl',c:[137,117,117],swatch:'#897575',gap:8,lead:'Color vinyl (Ash Gray)',brand:'Homeland Vinyl',confirmed:true,colorName:'Ash Gray'},
+ {pkg:9,id:'darkgrayvinyl',priceId:'darkgrayvinyl',group:'Vinyl',name:'6 ft Dark Gray color vinyl privacy',short:'6 ft dark gray vinyl',hs:[6],kind:'vinyl',c:[120,121,123],swatch:'#78797b',gap:8,lead:'Color vinyl (Dark Gray)',brand:'Homeland Vinyl',confirmed:true,colorName:'Dark Gray'},
  {pkg:10,id:'aluminum5',priceId:'aluminum',group:'Metal',name:'5 ft black aluminum flat top',short:'5 ft aluminum flat top',hs:[5],kind:'rail',c:[30,31,33],swatch:'#1e1f21',gap:6,lead:'Black aluminum flat top'},
  {pkg:11,id:'puppy4',priceId:null,group:'Metal',name:'4 ft black aluminum puppy picket',short:'4 ft aluminum puppy picket',hs:[4],kind:'rail',puppy:true,c:[30,31,33],swatch:'#1e1f21',gap:6,lead:'Black aluminum puppy picket'},
  {pkg:12,id:'puppy5',priceId:null,group:'Metal',name:'5 ft black aluminum puppy picket',short:'5 ft aluminum puppy picket',hs:[5],kind:'rail',puppy:true,c:[30,31,33],swatch:'#1e1f21',gap:6,lead:'Black aluminum puppy picket (special order, 6-week lead)',info:'Special order, 6-week lead'},
- {pkg:13,id:'grainvinyl',priceId:'grainvinyl',group:'Woodgrain vinyl',name:'6 ft Mocha Walnut wood-grain vinyl privacy',short:'6 ft Mocha Walnut vinyl',hs:[6],kind:'vinyl',c:[121,86,66],swatch:'#795642',grain:1,gap:8,lead:'Wood-grain vinyl (Mocha Walnut)',brand:'Homeland Vinyl',confirmed:true},
- {pkg:13,id:'aspenvinyl',priceId:'aspenvinyl',group:'Woodgrain vinyl',name:'6 ft Aspen Latte wood-grain vinyl privacy',short:'6 ft Aspen Latte vinyl',hs:[6],kind:'vinyl',c:[192,183,176],swatch:'#c0b7b0',grain:1,gap:8,lead:'Wood-grain vinyl (Aspen Latte)',brand:'Homeland Vinyl',confirmed:false},
- {pkg:13,id:'teakvinyl',priceId:'teakvinyl',group:'Woodgrain vinyl',name:'6 ft Green Teak wood-grain vinyl privacy',short:'6 ft Green Teak vinyl',hs:[6],kind:'vinyl',c:[117,100,78],swatch:'#75644e',grain:1,gap:8,lead:'Wood-grain vinyl (Green Teak)',brand:'Homeland Vinyl',confirmed:false},
- {pkg:13,id:'chaivinyl',priceId:'chaivinyl',group:'Woodgrain vinyl',name:'6 ft Chai Gray wood-grain vinyl privacy',short:'6 ft Chai Gray vinyl',hs:[6],kind:'vinyl',c:[150,146,148],swatch:'#969294',grain:1,gap:8,lead:'Wood-grain vinyl (Chai Gray)',brand:'Homeland Vinyl',confirmed:false}
+ {pkg:13,id:'grainvinyl',priceId:'grainvinyl',group:'Woodgrain vinyl',name:'6 ft Mocha Walnut wood-grain vinyl privacy',short:'6 ft Mocha Walnut vinyl',hs:[6],kind:'vinyl',c:[118,85,66],swatch:'#765542',grain:1,gap:8,lead:'Wood-grain vinyl (Mocha Walnut)',brand:'Homeland Vinyl',confirmed:true,colorName:'Mocha Walnut',palette:[[101,64,46],[118,85,66],[144,115,99]]},
+ {pkg:13,id:'aspenvinyl',priceId:'aspenvinyl',group:'Woodgrain vinyl',name:'6 ft Aspen Latte wood-grain vinyl privacy',short:'6 ft Aspen Latte vinyl',hs:[6],kind:'vinyl',c:[194,185,193],swatch:'#c2b9c1',grain:1,gap:8,lead:'Wood-grain vinyl (Aspen Latte)',brand:'Homeland Vinyl',confirmed:true,colorName:'Aspen Latte',palette:[[177,165,164],[194,185,193],[213,211,227]]},
+ {pkg:13,id:'teakvinyl',priceId:'teakvinyl',group:'Woodgrain vinyl',name:'6 ft Green Teak wood-grain vinyl privacy',short:'6 ft Green Teak vinyl',hs:[6],kind:'vinyl',c:[116,99,78],swatch:'#74634e',grain:1,gap:8,lead:'Wood-grain vinyl (Green Teak)',brand:'Homeland Vinyl',confirmed:true,colorName:'Green Teak',palette:[[103,85,71],[116,99,78],[125,109,87]]},
+ {pkg:13,id:'chaivinyl',priceId:'chaivinyl',group:'Woodgrain vinyl',name:'6 ft Chai Gray wood-grain vinyl privacy',short:'6 ft Chai Gray vinyl',hs:[6],kind:'vinyl',c:[157,154,172],swatch:'#9d9aac',grain:1,gap:8,lead:'Wood-grain vinyl (Chai Gray)',brand:'Homeland Vinyl',confirmed:true,colorName:'Chai Gray',palette:[[138,134,149],[157,154,172],[171,178,206]]}
 ];
 STYLES.forEach(s=>{s.noDig=true});
 const GATES=[
@@ -54,6 +58,15 @@ function findStyle(id,h){
  return old?STYLES.find(s=>s.id===(old[h]||old.default)):null;
 }
 const styleOf=(id,h)=>findStyle(id,h)||STYLES.find(s=>s.id==='cedar6');
+const SOLID_VINYL=['whitevinyl','tanvinyl','sandvinyl','adobevinyl','lightgrayvinyl','ashgrayvinyl','darkgrayvinyl'];
+const WOOD_VINYL=['grainvinyl','aspenvinyl','teakvinyl','chaivinyl'];
+function vinylColors(id){const list=SOLID_VINYL.includes(id)?SOLID_VINYL:WOOD_VINYL.includes(id)?WOOD_VINYL:[];return list.map(k=>findStyle(k)).filter(visible)}
+function colorSwatch(s){
+ if(!s||!s.grain||!s.palette)return s?s.swatch:'';
+ const h=c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');
+ const [a,b,c]=s.palette.map(h);
+ return 'linear-gradient(80deg,'+b+' 0%, '+a+' 12%, '+b+' 24%, '+c+' 38%, '+b+' 49%, '+a+' 60%, '+b+' 72%, '+c+' 86%, '+b+' 100%)';
+}
 const gateOf=id=>GATES.find(g=>g.id===id)||GATES[0];
 const rnd=n=>{const x=Math.sin(n*127.1+11.7)*43758.5453;return x-Math.floor(x)};
 const focal=(W,H,f35)=>(f35||26)/43.27*Math.hypot(W,H);
@@ -125,7 +138,7 @@ function render(x,W,H,o){
           if(o.photo&&front){box(d0,d0+.16,lo,h-.12,.05,.12,.88);box(d1-.16,d1,lo,h-.12,.05,.12,.88);}
           if(!front)seg3(at(d0+.15,.75,n),at(d1-.15,h-.75,n),.28,col(lit*.8))}}
       if(s.kind==='vinyl'){const T=.07,m=Math.max(1,Math.round(l/.94)),vb=o.photo?lo:lo+.1;poly([at(d0,vb,T),at(d1,vb,T),at(d1,h-.1,T),at(d0,h-.1,T)],col(lit*.97));
-        for(let i=0;i<m;i++){const p=d0+l*i/m,q=d0+l*(i+1)/m;if(s.grain)poly([at(p,vb,T),at(q,vb,T),at(q,h-.1,T),at(p,h-.1,T)],col(lit*(.93+.12*rnd(i+sd))));if(s.grain&&.94*k.f/Math.max(1,dist((p+q)/2))>11)for(let z=0;z<4;z++){const e=p+(q-p)*(.1+.8*rnd(i*11+z*3+sd)),w=.03*(rnd(i+z*5)-.5);seg3(at(e,lo+.15,T+.005),at(e+w,h-.15,T+.005),.02+.03*rnd(z+i*2+sd),col(lit*(z%2?.72:1.16),.38))}if(i)seg3(at(p,vb,T),at(p,h-.1,T),.03,col(lit*.76,.8))}
+        for(let i=0;i<m;i++){const p=d0+l*i/m,q=d0+l*(i+1)/m;if(s.grain){const pal=s.palette,v=rnd(i+sd),target=pal?(v<.5?pal[0]:pal[2]):s.c,f=pal?Math.abs(v-.5)*.8:0,bc=s.c.map((c,z)=>c+(target[z]-c)*f);poly([at(p,vb,T),at(q,vb,T),at(q,h-.1,T),at(p,h-.1,T)],col(lit*.97,1,bc))}if(s.grain&&.94*k.f/Math.max(1,dist((p+q)/2))>11)for(let z=0;z<4;z++){const e=p+(q-p)*(.1+.8*rnd(i*11+z*3+sd)),w=.03*(rnd(i+z*5)-.5);seg3(at(e,lo+.15,T+.005),at(e+w,h-.15,T+.005),.02+.03*rnd(z+i*2+sd),col(lit,s.palette?.65:.38,s.palette?s.palette[z%2?0:2]:s.c.map(c=>c*(z%2?.72:1.16))))}if(i)seg3(at(p,vb,T),at(p,h-.1,T),.03,col(lit*.76,.8))}
         box(d0,d1,lo,lo+.46,-.08,.13,1);box(d0,d1,h-.46,h,-.08,.13,1.02);seg3(at(d0,h-.48,.1),at(d1,h-.48,.1),.05,'rgba(0,0,0,.22)');seg3(at(d0,lo+.48,.1),at(d1,lo+.48,.1),.035,'rgba(0,0,0,.14)');
         if(gate){box(d0,d0+.3,lo,h,-.08,.14,1.01);box(d1-.3,d1,lo,h,-.08,.14,1.01)}}
       if(s.kind==='rail'){const m=Math.max(1,Math.round(l/.37)),bottom=.16;
@@ -293,8 +306,8 @@ const CSS=`
 .yv .colors{position:relative;display:flex;gap:8px;padding:0 16px 10px;overflow-x:auto;scrollbar-width:none;justify-content:safe center}
 .yv .colors::-webkit-scrollbar{display:none}
 .yv .colors:empty{display:none}
-.yv .colors button{flex:none;min-height:44px;padding:4px 12px 4px 5px;border-radius:22px;background:#f5f5f1;font-size:13px;font-weight:500}
-.yv .colors i{display:block;width:30px;height:30px;border-radius:50%;border:1px solid #0002}
+.yv .colors button{flex:none;min-height:40px;padding:4px 10px 4px 5px;border-radius:22px;background:#f5f5f1;font-size:12px;font-weight:500;white-space:nowrap}
+.yv .colors i{display:block;flex:none;box-sizing:border-box;width:26px;height:26px;border-radius:50%;border:1px solid #0003}
 .yv .tl{display:flex;gap:8px;align-items:stretch;padding:6px 12px 0;border-top:1px solid #efefea;margin-top:0}
 .yv .tl:empty{display:none}
 .yv .tl>button{flex:1;flex-direction:column;gap:2px;min-height:50px;padding:3px 4px;background:transparent;border-radius:12px;font-size:12px;font-weight:500;color:#3d403c;line-height:1.2}
@@ -450,9 +463,9 @@ const CSS=`
 .yv.sidepanel .h{left:calc((100% - 360px)/2);max-width:calc(100% - 392px)}
 .yv.sidepanel .dock{left:auto;right:0;top:0;bottom:0;width:360px;max-width:360px;max-height:none;border-radius:0;border-left:1px solid #e5e6e0;box-shadow:-4px 0 24px rgba(0,0,0,.08);display:flex;flex-direction:column;padding:18px 0 14px}
 .yv.sidepanel .nav{padding:0 16px 12px;flex:none}
-.yv.sidepanel .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:4px 16px 12px;overflow-x:hidden;overflow-y:auto;flex:1 1 auto;align-content:start;clip-path:none;scroll-snap-type:none}
+.yv.sidepanel .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;gap:10px;padding:4px 16px 12px;overflow-x:hidden;overflow-y:auto;flex:1 1 auto;align-content:start;clip-path:none;scroll-snap-type:none}
 .yv.sidepanel .cards>.sw{width:100%;display:flex;flex-direction:column;height:auto;overflow:visible}.yv.sidepanel .sw .pic{height:76px;aspect-ratio:auto}.yv.sidepanel .sw .caption{min-height:28px;padding:5px 4px 3px;font-size:12px}
-.yv.sidepanel .colors{flex:none;flex-wrap:wrap;justify-content:center;overflow-x:visible;padding:4px 16px 10px}
+.yv.sidepanel .colors{flex:none;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;padding:4px 16px 10px}
 .yv.sidepanel .refs{flex:none}
 .yv.sidepanel .tl{flex:none;margin-top:auto;padding:10px 14px 4px}
 .yv.sidepanel .f{flex:none;padding:6px 16px 0}
@@ -700,7 +713,7 @@ function open(o){
     13:['Wood-grain vinyl privacy','Wood-grain vinyl']
   };
   const cardLabels={1:'4 ft Chain link',2:'5 ft Chain link',3:'4 ft Black chain',4:'5 ft Black chain',5:'4 ft Cedar',6:'6 ft Cedar',7:'6 ft White vinyl',8:'4 ft Aluminum',9:'6 ft Color vinyl',10:'5 ft Aluminum',11:'4 ft Puppy picket',12:'5 ft Puppy picket',13:'6 ft Wood-grain'};
-  const colorName=q=>{const m={adobevinyl:'Adobe',darkgrayvinyl:'Dark gray',grainvinyl:'Mocha walnut',aspenvinyl:'Aspen latte',teakvinyl:'Green teak',chaivinyl:'Chai gray'};return m[q.id]||q.short};
+  const colorName=q=>q.colorName||q.short;
   function fade(r){
     if(!r)return;
     const l=r.scrollLeft>2,rt=r.scrollLeft+r.clientWidth<r.scrollWidth-2;
@@ -713,7 +726,7 @@ function open(o){
     const s=styleOf(st.style),b=(y,t,on,dis)=>'<button data-y="'+y+'" class="'+(on?'on':'')+'"'+(dis?' disabled':'')+'>'+t+'</button>';
     const ib=(y,icon,t,on,dis)=>'<button data-y="'+y+'" aria-label="'+t+'" class="'+(on?'on':'')+'"'+(dis?' disabled':'')+'>'+ic(icon)+'<span>'+t+'</span></button>';
     const nav=row('nav'),stR=row('st'),tlR=row('tl'),colR=row('colors'),refs=row('refs');
-    const oldScroll=stR.scrollLeft,oldScrollTop=stR.scrollTop;
+    const oldScroll=stR.scrollLeft,oldScrollTop=stR.scrollTop,oldColorScroll=colR.scrollLeft,oldColorGroup=colR.dataset.group;
     nav.innerHTML=stR.innerHTML=tlR.innerHTML=colR.innerHTML=refs.innerHTML='';
     tlR.classList.remove('plain');
     el.classList.toggle('hasPhoto',!!img);
@@ -752,7 +765,7 @@ function open(o){
     nav.hidden=false;
     const nm=names[s.pkg]||[s.name,s.short];
     const sub=[s.hs.length===1?s.hs[0]+' ft tall':st.h+' ft tall'];
-    if(s.pkg===9||s.pkg===13)sub.push(colorName(s));
+    if(s.kind==='vinyl')sub.push(colorName(s));
     if(s.brand)sub.push(s.brand);
     if(s.pkg===6)sub.push('Boxed steel posts');
     if(s.pkg===12)sub.push('Special order · 6 weeks');
@@ -764,8 +777,9 @@ function open(o){
       const selected=g.pkg===s.pkg,q=selected?s:g;
       return '<button data-s="'+q.id+'" class="sw'+(selected?' on':'')+'" aria-pressed="'+selected+'" aria-label="'+q.name+'"><span class="pic"><img alt="" src="'+thumb(q.id)+'"></span><span class="caption">'+cardLabels[q.pkg]+'</span></button>';
     }).join('');
-    const colors=CHOICES.filter(q=>q.pkg===s.pkg);
-    if(colors.length>1)colR.innerHTML=colors.map(q=>'<button data-s="'+q.id+'" class="'+(q.id===s.id?'on':'')+'" aria-pressed="'+(q.id===s.id)+'"><i style="background:'+q.swatch+'"></i>'+colorName(q)+'</button>').join('');
+    const colors=s.kind==='vinyl'?vinylColors(s.id):CHOICES.filter(q=>q.pkg===s.pkg);
+    colR.dataset.group=s.kind==='vinyl'?(s.grain?'wood':'solid'):'';
+    if(colors.length>1)colR.innerHTML=colors.map(q=>'<button data-s="'+q.id+'" class="'+(q.id===s.id?'on':'')+'" aria-pressed="'+(q.id===s.id)+'"><i style="background:'+colorSwatch(q)+'"></i>'+colorName(q)+'</button>').join('');
 
     const ls=lastSeg(),curG=ls&&st.fgates.find(q=>q.line===ls.line&&q.seg===ls.seg);
     tlR.innerHTML=(o.allowDownload?ib('dl','save','Save photo'):'')
@@ -799,6 +813,13 @@ function open(o){
         '<p class="note">All posts are no-dig. Illustration only; final color, height and placement may differ.</p>';
     }
     stR.scrollLeft=oldScroll;stR.scrollTop=oldScrollTop;
+    colR.scrollLeft=oldColorGroup===colR.dataset.group?oldColorScroll:0;
+    const activeColor=colR.querySelector('button.on');
+    if(activeColor){
+      const a=activeColor.getBoundingClientRect(),r=colR.getBoundingClientRect();
+      if(a.left<r.left+8)colR.scrollLeft-=r.left+8-a.left;
+      else if(a.right>r.right-30)colR.scrollLeft+=a.right-(r.right-30);
+    }
     if(!stR.dataset.started&&stR.children.length){requestAnimationFrame(()=>{showActive();fade(stR);fade(colR)});stR.dataset.started='1'}else requestAnimationFrame(()=>{fade(stR);fade(colR)});
   }
   function enableStripScroll(r){
@@ -1114,5 +1135,5 @@ function scene(x,W,H,o){
 }
 // small product pictures for the fence picker
 const sample=(x,W,H,style,h)=>render(x,W,H,{cam:{f:W*.9,pitch:.02,roll:0,C:EYE,W,H},secs:[{a:[-22,16],b:[26,13]}],style,h});
-window.YardView={scene,styleOf,findStyle,open,shrink,thumb,STYLES:CHOICES,ALL_STYLES:STYLES,GATES,render,sample,solve,planFrom,place,toCam,toPix,toGround,lens,focal};
+window.YardView={vinylColors,colorSwatch,scene,styleOf,findStyle,open,shrink,thumb,STYLES:CHOICES,ALL_STYLES:STYLES,GATES,render,sample,solve,planFrom,place,toCam,toPix,toGround,lens,focal};
 })();
