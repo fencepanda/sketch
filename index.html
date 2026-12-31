@@ -33,6 +33,7 @@ input,textarea{border:1.5px solid #cfcfcf;border-radius:10px;padding:11px 12px;w
 label{font-size:13px;font-weight:600;color:var(--muted);display:block;margin:12px 0 4px}
 svg.i{width:20px;height:20px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.yard3d{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;margin-top:12px;padding:10px 14px;background:#fffaf0;border:2px solid #eaa222;color:#111;font-size:17px;font-weight:800;border-radius:10px;text-align:center}
 </style>
 </head>
 <body>
@@ -278,7 +279,7 @@ img.sig{max-width:420px;width:100%;border:1px solid var(--line);border-radius:8p
 
 <script src="vendor/leaflet.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="yard.js"></script>
+<script src="yard.js?v=18"></script>
 <script>
 {
 const GATES=[{id:'w4',name:"4' walk",w:4},{id:'w5',name:"5' walk",w:5},{id:'d8',name:"8' double",w:8},{id:'d10',name:"10' double",w:10}];
@@ -622,6 +623,7 @@ function renderSide(){
     if(job.gates.length)h+='<h3 class="lh">Gates</h3>'+job.gates.map((g,gi)=>'<div class="li" data-selgate="'+g.id+'"><span class="n">G'+(gi+1)+'</span><span class="d">'+gateOf(g.type).name+' · '+esc(lineName(g.runId))+'</span><span class="chev">Change</span></div>').join('');
     if(pins().length)h+='<h3 class="lh">Flags</h3>'+pinRows();
     if(job.parcel)h+='<label class="tog"><input type="checkbox" id="fSnap"'+(job.snapLine!==false?' checked':'')+'><span>Follow the property line<span class="hintx">Taps near the yellow line snap to it and follow its corners.</span></span></label>';
+    if(lines.length&&mode!=='gate'&&mode!=='flag')h+='<button class="yard3d" data-a="yard">See it in the yard (3D photo)</button>';
     h+='<div class="rowb"><button data-a="back1" class="ghost">Back</button><button class="go" data-a="next"'+(hasLine()?'':' disabled')+'>Next: Finish →</button></div>';
   }
   if(s===3){
@@ -634,6 +636,7 @@ function renderSide(){
       h+='<div class="rowb"><button class="'+(sendOk()?'ghost':'go')+'" data-a="sendst"'+(sending?' disabled':'')+' style="min-height:56px;font-size:17px">'+esc(sendBtnText())+'</button></div>';
       h+='<div class="rowb"><button class="ghost" data-a="prod">Production sheet</button><button class="ghost" data-a="copyst">Copy text</button></div>';
     }
+    if(!fin)h+='<button class="yard3d" data-a="yard">See it in the yard (3D photo)</button>';
     if(pins().length)h+='<h3 class="lh">Flags for production</h3>'+pinRows();
     if(job.yard&&job.yard.stale)h+='<div class="empty">The fence changed after the yard picture was made. Update the picture to put it back on the sheet.</div>';
     else if(job.yard)h+='<img class="ypic" style="margin-top:12px;max-height:200px;object-fit:cover" alt="Fence drawn on a photo of the yard" data-ph="'+job.yard.pic+'">';
@@ -641,7 +644,7 @@ function renderSide(){
     h+=job.signature?'<div class="signed">'+IC.check+' Approved by '+esc(job.signature.name||'homeowner')+' · '+esc(when(job.signature.at))+'</div>':(fin?'':'<div class="rowb"><button class="pri" data-a="sign">Homeowner sign-off</button></div>');
     if(!fin){
       h+='<div class="rowb"><button data-a="back2" class="ghost">Back</button><button class="go" data-a="final" style="min-height:56px;font-size:17px">Finalize sketch</button></div>';
-      h+='<div class="rowb"><button class="ghost" data-a="yard">'+(job.yard?(job.yard.stale?'Update yard picture':'Change yard picture'):'Show it in the yard')+'</button>'+(job.yard?'<button class="del" data-a="yarddel" style="flex:0 0 auto">Remove</button>':'')+'</div>';
+      if(job.yard)h+='<div class="rowb"><button class="del" data-a="yarddel" style="flex:0 0 auto">Remove yard picture</button></div>';
       h+='<div class="rowb"><button class="link" data-a="prod">Preview production sheet</button></div>';
     }else{
       h+='<div class="rowb"><button class="'+(job.built&&job.built.done?'ghost':'pri')+'" data-a="inst">'+(job.built&&job.built.done?'Installed '+esc(day(job.built.at))+' · open':'Install day check')+'</button></div>';
@@ -993,7 +996,7 @@ $('pinF').onchange=async()=>{const f=$('pinF').files[0];$('pinF').value='';if(!f
   try{const id=await addPhoto(await YardView.shrink(f,1400,.78));if(pinD!==me){dropPhoto(id);return}if(me.photo&&me.photo!==me.was)dropPhoto(me.photo);me.photo=id;renderPin()}catch(e){toast('That photo could not be saved. Try again.',4000)}};
 // ---- picture of the fence in the yard
 async function openYard(){const y=job.yard,b=y?await getPhoto(y.photo,job.id):null;if(y&&!b){toast('That photo is not on this tablet yet. Get online and try again.',4000);return}
-  YardView.open({photo:b,state:y&&y.state,plan:YardView.planFrom(job.runs,job.gates,t=>gateOf(t).w),saveText:'Save to sketch',onSave:async(state,photo,pic)=>{const o=job.yard,ph=await addPhoto(photo),pc=await addPhoto(pic);job.yard={photo:ph,pic:pc,state};if(o){dropPhoto(o.photo);dropPhoto(o.pic)}save(true);renderSide()}})}
+  YardView.open({photo:b,state:y&&y.state,localOnly:false,allowDownload:true,plan:YardView.planFrom(job.runs,job.gates,t=>gateOf(t).w),saveText:'Save to sketch',onSave:async(state,photo,pic)=>{const o=job.yard,ph=await addPhoto(photo),pc=await addPhoto(pic);job.yard={photo:ph,pic:pc,state};if(o){dropPhoto(o.photo);dropPhoto(o.pic)}save(true);renderSide()}})}
 // ---- the homeowner's own drawing from fencepanda.com, matched by property
 async function findHomeowner(lat,lng){if(!sb||!user||!navigator.onLine||job.runs.length)return;const me=job;
   try{const {data,error}=await sb.rpc('find_homeowner_sketch',{p_parcel:me.parcelId||null,p_lat:lat,p_lng:lng});if(!error&&data&&data.runs&&job===me&&!me.runs.length){me.hoOffer=data;if(me.step===1)renderSide()}}catch(e){}}
