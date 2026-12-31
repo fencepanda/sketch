@@ -11,7 +11,7 @@ const EYE=5.2,R2=Math.PI/180;
 // priceId is the matching fence sent to Get My Price; null means confirmed at the measure.
 // ============================================================================
 // Turn on unconfirmed vinyl colors everywhere by changing false to true.
-const SHOW_UNCONFIRMED_COLORS=false;
+const SHOW_UNCONFIRMED_COLORS=true;
 const STYLES=[
  {pkg:1,id:'chain4',priceId:'chain',group:'Chain link',name:'4 ft galvanized chain link',short:'4 ft silver chain link',hs:[4],kind:'mesh',c:[172,177,181],swatch:'#b4b9bd',gap:10,lead:'Galvanized chain link'},
  {pkg:2,id:'chain5',priceId:'chain',group:'Chain link',name:'5 ft galvanized chain link',short:'5 ft silver chain link',hs:[5],kind:'mesh',c:[172,177,181],swatch:'#b4b9bd',gap:10,lead:'Galvanized chain link'},
