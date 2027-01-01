@@ -287,7 +287,7 @@ img.sig{max-width:420px;width:100%;border:1px solid var(--line);border-radius:8p
 <div id="histv" class="over"><div class="overin" id="histB"></div></div>
 <div id="prod" class="over ov" data-clarity-mask="true"><div class="overin"><div class="bar" id="prodBar"><button class="go" id="sendBtn">Send to ServiceTitan</button><button id="copyBtn">Copy text</button><button id="printBtn">Print or save PDF</button><button id="prodClose">Back to sketch</button></div><div id="prodSendBanner" class="handoff" style="display:none;margin:0 0 14px"></div><div id="prodHead"></div><div id="prodMap"></div><p class="fine" style="margin:6px 0 0">Yellow: county property line (approximate). Orange: gates. Red numbers: flags. Labels show each section's length.</p><div id="prodBody"></div><div id="signArea"></div></div></div>
 
-<script src="vendor/leaflet.js"></script>
+<script src="vendor/leaflet.js"></script><script src="maps-config.js?v=1"></script>
 <script src="vendor/supabase.js"></script>
 <script src="yard.js?v=20"></script>
 <script src="ar.js?v=1"></script>
@@ -376,7 +376,7 @@ function logEv(kind){const t=totals();job.log=(job.log||[]).concat({id:uid(),at:
 // map
 const map=L.map('map',{maxZoom:22,doubleClickZoom:false,zoomControl:false}).setView(job.center,job.zoom);
 if(!('ontouchstart' in window))L.control.zoom({position:'bottomright'}).addTo(map);
-const sat=()=>L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:22,attribution:'Imagery © Esri · Property lines © Indiana GIO'});
+const sat=()=>FPMaps.layer({maxNativeZoom:19,maxZoom:22});
 sat().addTo(map);
 const gParcels=L.layerGroup().addTo(map),gSubject=L.layerGroup().addTo(map),gRuns=L.layerGroup().addTo(map),gHandles=L.layerGroup().addTo(map),gMe=L.layerGroup().addTo(map),gPins=L.layerGroup().addTo(map);
 let mode='idle',drawing=null,selGate=null,hist=[];
@@ -821,7 +821,7 @@ async function mapImage(W,H){
   const fresh=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#dcdcdc';x.fillRect(0,0,W,H);return c};
   let c=fresh(),x=c.getContext('2d');
   const tiles=[];for(let tx=Math.floor(ox/256);tx<=Math.floor((ox+W/k)/256);tx++)for(let ty=Math.floor(oy/256);ty<=Math.floor((oy+H/k)/256);ty++)
-    tiles.push(loadImg('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+ty+'/'+tx).then(im=>{if(im)x.drawImage(im,(tx*256-ox)*k,(ty*256-oy)*k,256*k+1,256*k+1)}));
+    tiles.push(FPMaps.image(z,ty,tx,8000).then(im=>{if(im)x.drawImage(im,(tx*256-ox)*k,(ty*256-oy)*k,256*k+1,256*k+1)}));
   await Promise.all(tiles);
   try{c.toDataURL('image/jpeg',0.1)}catch(e){c=fresh();x=c.getContext('2d')}   // photo blocked: plain background
   x.lineJoin='round';x.lineCap='round';
@@ -855,6 +855,7 @@ async function buildPdf(){
   d.setFont('helvetica','bold');d.setFontSize(16);d.text(job.gates.length+' gate'+(job.gates.length===1?'':'s'),W-M,fy+56,{align:'right'});
   y+=8;const iw=W-2*M,ih=iw*0.54,img=await mapImage(1200,Math.round(1200*0.54));
   if(img){d.addImage(img,'JPEG',M,y,iw,ih);d.setLineWidth(1);d.rect(M,y,iw,ih);y+=ih+12}
+  if(img){d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(90);d.text(FPMaps.attribution,W-M,y-3,{align:'right'});y+=10}
   d.setFont('helvetica','normal');d.setFontSize(8.5);d.setTextColor(90);d.text('Yellow: county property line (approximate). Orange: gates. Red: flags. Green lengths: measured on site. White: from satellite.',M,y);d.setTextColor(0);y+=6;
   head('Fence sections');
   job.runs.filter(r=>r.pts.length>1).forEach(r=>para(lineName(r.id)+':  '+r.pts.slice(1).map((p,i)=>ft(segLen(r,i+1))+(isMeas(r,i+1)?' (measured)':'')).join(' + ')+'  =  '+ft(runLen(r))));
