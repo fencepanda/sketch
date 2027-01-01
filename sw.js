@@ -1,5 +1,5 @@
 // Lets the rep tool open with bad or no signal. Map photos are not stored here (map provider rules).
-const V='fp-sketch-v20';
+const V='fp-sketch-v21';
 const FILES=['./','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','errors.js','yard.js','st-send.js','analytics.js','report.js','vendor/html2canvas.min.js','ar.js','ar/fence-builder.js','vendor/leaflet.js','vendor/leaflet.css','vendor/supabase.js','vendor/jspdf.umd.min.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('fp-sketch-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

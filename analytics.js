@@ -64,7 +64,7 @@
   // Defense-in-depth PII filter: strip any key or value that could contain contact/location data.
   const BLOCKED_KEY =
     /name|phone|tel|email|mail|address|addr|street|city|zip|parcel|customer|lat|lng|lon|coord|sig|note|pass|token|secret|lead|user|rep|first|last/i;
-  const LOOKS_LIKE_PII = /@|d{7,}|d{3}[-.s]?d{3}[-.s]?d{4}/;
+  const LOOKS_LIKE_PII = /@|\d{7,}|(?:\(\d{3}\)|\b\d{3})[-.\s]{0,2}\d{3}[-.\s]?\d{4}\b/;
 
   function sanitizeProps(raw) {
     const out = {};
