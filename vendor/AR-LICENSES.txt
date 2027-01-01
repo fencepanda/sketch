@@ -1,0 +1,17 @@
+Third-Party Vendor Licenses for Fence Panda Live AR View
+========================================================
+
+1. @google/model-viewer (vendor/model-viewer.min.js)
+   Version: 4.4.0
+   License: Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+   Copyright (c) Google LLC
+
+2. three (bundled in vendor/three-ar.min.js)
+   Version: 0.188.0
+   Includes GLTFExporter and USDZExporter from three/examples/jsm/exporters/
+   License: MIT License (https://opensource.org/licenses/MIT)
+   Copyright (c) 2010-2026 three.js authors
+
+3. fflate (bundled inside USDZExporter in vendor/three-ar.min.js)
+   License: MIT License (https://opensource.org/licenses/MIT)
+   Copyright (c) 2023 Arjun Barrett
